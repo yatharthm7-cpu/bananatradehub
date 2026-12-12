@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Bell, Calculator, Coins, LayoutGrid, Search, Table2 } from 'lucide-react';
-import { apiGet, apiPost } from '../api';
+import { apiGet, apiPost, peekCache } from '../api';
 import { useSession } from '../context/SessionContext';
 import { navigate } from '../router';
 import type { ValueItem } from '../types';
@@ -13,9 +13,10 @@ type EnrichedValueItem = ValueItem & { history?: number[] };
 
 export function ValuesPage() {
   const { session, notify } = useSession();
-  const [items, setItems] = useState<EnrichedValueItem[]>([]);
-  const [watchedIds, setWatchedIds] = useState<number[]>([]);
-  const [loading, setLoading] = useState(true);
+  const cached = peekCache<{ items: EnrichedValueItem[]; watchedIds?: number[] }>('/values');
+  const [items, setItems] = useState<EnrichedValueItem[]>(cached?.items || []);
+  const [watchedIds, setWatchedIds] = useState<number[]>(cached?.watchedIds || []);
+  const [loading, setLoading] = useState(!cached);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('All');
   const [demand, setDemand] = useState('All');

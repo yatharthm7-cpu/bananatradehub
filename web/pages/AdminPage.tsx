@@ -3,16 +3,19 @@ import { RefreshCw, ShieldCheck } from 'lucide-react';
 import { apiGet, apiPost, formatExactTime, parseDetails } from '../api';
 import { useSession } from '../context/SessionContext';
 import { navigate } from '../router';
-import type { AdminDashboardPayload, DisputeEvidence, ValueItem } from '../types';
+import type { AdminDashboardPayload, CurrencyItem, DisputeEvidence, ValueItem } from '../types';
 import { SpotlightCard } from '../components/ui/SpotlightCard';
 import { TextBlockAnimation } from '../components/ui/TextBlockAnimation';
 
-type AdminTab = 'review' | 'listings' | 'trades' | 'disputes' | 'users' | 'values' | 'middleman' | 'outbox';
+type AdminTab = 'review' | 'listings' | 'trades' | 'disputes' | 'users' | 'values' | 'currencies' | 'middleman' | 'outbox';
 
 export function AdminPage() {
   const { session, notify } = useSession();
   const [data, setData] = useState<AdminDashboardPayload | null>(null);
   const [valueItems, setValueItems] = useState<ValueItem[]>([]);
+  const [currencies, setCurrencies] = useState<CurrencyItem[]>([]);
+  const [feeSetting, setFeeSetting] = useState('5');
+  const [curEdits, setCurEdits] = useState<Record<number, { name: string; rate: string }>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [tab, setTab] = useState<AdminTab>('review');
@@ -35,12 +38,18 @@ export function AdminPage() {
     setLoading(true);
     setError('');
     try {
-      const [res, valRes] = await Promise.all([
+      const [res, valRes, curRes] = await Promise.all([
         apiGet<AdminDashboardPayload>('/admin'),
         apiGet<{ items: ValueItem[] }>('/values'),
+        apiGet<{ currencies: CurrencyItem[]; middlemanFeePercent: number }>('/currencies'),
       ]);
       setData(res);
       setValueItems(valRes.items);
+      setCurrencies(curRes.currencies);
+      setFeeSetting(String(curRes.middlemanFeePercent ?? 5));
+      const cEdits: Record<number, { name: string; rate: string }> = {};
+      for (const c of curRes.currencies) cEdits[c.id] = { name: c.name, rate: String(c.rate) };
+      setCurEdits(cEdits);
       const edits: Record<number, { value: string; demand: ValueItem['demand']; note: string }> = {};
       for (const item of valRes.items) {
         edits[item.id] = { value: String(item.value), demand: item.demand, note: '' };
@@ -113,6 +122,7 @@ export function AdminPage() {
           [
             ['review', `Item review (${reviewQueue.length})`],
             ['values', `Value List (${valueItems.length})`],
+            ['currencies', 'Currencies & Fee'],
             ['middleman', `Middleman (${pendingMm.length})`],
             ['listings', `Listings (${data.listings.length})`],
             ['trades', `Trades (${data.trades.length})`],
@@ -277,6 +287,75 @@ export function AdminPage() {
                 </div>
               );
             })}
+          </SpotlightCard>
+        </div>
+      )}
+
+      {tab === 'currencies' && (
+        <div className="space-y-5">
+          <SpotlightCard className="p-5 space-y-3">
+            <h2 className="text-sm font-bold uppercase tracking-wider text-[#F4D9A0]">BoxPvP Currencies</h2>
+            {currencies.map((c, idx) => {
+              const edit = curEdits[c.id] || { name: c.name, rate: String(c.rate) };
+              return (
+                <div key={c.id} className="flex flex-wrap items-center gap-3 rounded-xl border border-[#F4D9A0]/15 bg-[#16110c] p-3 text-xs">
+                  <span className={`mc-ico lg ${c.icon_kind}`} />
+                  <input
+                    value={edit.name}
+                    onChange={e => setCurEdits(prev => ({ ...prev, [c.id]: { ...edit, name: e.target.value } }))}
+                    className="flex-1 min-w-[170px] rounded-lg border border-[#F4D9A0]/20 bg-[#211912] px-3 py-1.5 text-[#FAF3E6]"
+                  />
+                  {idx === 0 ? (
+                    <span className="text-[#BCA88E] px-2">Base currency (1×)</span>
+                  ) : (
+                    <label className="inline-flex items-center gap-1.5 text-[#BCA88E]">
+                      <span>=</span>
+                      <input
+                        type="number"
+                        min={0.01}
+                        step="any"
+                        value={edit.rate}
+                        onChange={e => setCurEdits(prev => ({ ...prev, [c.id]: { ...edit, rate: e.target.value } }))}
+                        className="mono-num w-24 rounded-lg border border-[#F4D9A0]/20 bg-[#211912] px-2.5 py-1.5 text-[#F4D9A0]"
+                      />
+                      <span>base</span>
+                    </label>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => void run('/admin/currencies', { id: c.id, name: edit.name, rate: Number(edit.rate) }, `Updated ${edit.name}.`)}
+                    className="rounded-lg bg-[#F4D9A0] px-3 py-1.5 font-bold text-[#1a120b]"
+                  >
+                    Save
+                  </button>
+                </div>
+              );
+            })}
+          </SpotlightCard>
+
+          <SpotlightCard className="p-5 space-y-3">
+            <h2 className="text-sm font-bold uppercase tracking-wider text-[#F4D9A0]">Middleman Fee Setting</h2>
+            <div className="flex flex-wrap items-center gap-3 text-xs">
+              <label className="inline-flex items-center gap-2 text-[#E6D5BC]">
+                <span>Standard Middleman Fee (%):</span>
+                <input
+                  type="number"
+                  min={0}
+                  max={50}
+                  step="any"
+                  value={feeSetting}
+                  onChange={e => setFeeSetting(e.target.value)}
+                  className="mono-num w-24 rounded-lg border border-[#F4D9A0]/20 bg-[#16110c] px-3 py-1.5 text-[#F4D9A0]"
+                />
+              </label>
+              <button
+                type="button"
+                onClick={() => void run('/admin/settings', { middlemanFeePercent: Number(feeSetting) }, 'Middleman fee updated.')}
+                className="rounded-full bg-[#F4D9A0] px-4 py-1.5 font-bold text-[#1a120b]"
+              >
+                Save Fee
+              </button>
+            </div>
           </SpotlightCard>
         </div>
       )}

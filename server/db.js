@@ -193,6 +193,13 @@ const schema = `
       PRIMARY KEY(user_id, item_id)
     );
     CREATE INDEX IF NOT EXISTS watchlist_item ON value_watchlist(item_id);
+    CREATE TABLE IF NOT EXISTS currencies (
+      id INTEGER PRIMARY KEY,
+      name TEXT NOT NULL UNIQUE,
+      rate REAL NOT NULL DEFAULT 1,
+      icon_kind TEXT NOT NULL DEFAULT 'gold',
+      sort_order INTEGER NOT NULL DEFAULT 0
+    );
   `;
 
 // Additive, repeat-safe column migrations: [table, column, definition].

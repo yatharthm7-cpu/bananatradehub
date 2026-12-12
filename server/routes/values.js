@@ -1,7 +1,7 @@
 // BoxPvP item value list, value change history, watchlist alerts, and admin CRUD.
 const { fail, field } = require('../http');
 const { transaction } = require('../db');
-const { ensureDefaultValues } = require('../seed-values');
+const { ensureDefaultValues, ensureDefaultCurrencies } = require('../seed-values');
 const { publicListings } = require('../services');
 
 const CATEGORIES = new Set(['Rare', 'P2W', 'Gear', 'Keys', 'Books', 'PvP', 'Utility']);
@@ -13,6 +13,7 @@ module.exports = [
     async handle(ctx) {
       const { db } = ctx.app;
       await ensureDefaultValues(db);
+      await ensureDefaultCurrencies(db);
       const itemsValued = (await db.prepare('SELECT count(*) AS total FROM value_items').get()).total;
       const completedTrades = (await db.prepare("SELECT count(*) AS total FROM trades WHERE status='completed'").get()).total;
       const openListings = (await db.prepare(
@@ -20,13 +21,62 @@ module.exports = [
          WHERE l.status='open' AND u.suspended=0 AND EXISTS(SELECT 1 FROM listing_proofs p WHERE p.listing_id=l.id)`,
       ).get()).total;
       const completedMiddleman = (await db.prepare("SELECT count(*) AS total FROM middleman_requests WHERE status='completed'").get()).total;
+      const feeRow = await db.prepare("SELECT value FROM app_meta WHERE key='middleman_fee_percent'").get();
+      const middlemanFeePercent = feeRow ? Number(feeRow.value) : 5;
       ctx.json({
         itemsValued,
         completedTrades,
         openListings,
         completedMiddleman,
-        middlemanFeePercent: 5,
+        middlemanFeePercent,
       });
+    },
+  },
+  {
+    method: 'GET', path: '/api/currencies', session: false,
+    async handle(ctx) {
+      const { db } = ctx.app;
+      await ensureDefaultCurrencies(db);
+      const currencies = await db.prepare('SELECT * FROM currencies ORDER BY sort_order ASC, id ASC').all();
+      const feeRow = await db.prepare("SELECT value FROM app_meta WHERE key='middleman_fee_percent'").get();
+      ctx.json({ currencies, middlemanFeePercent: feeRow ? Number(feeRow.value) : 5 });
+    },
+  },
+  {
+    method: 'POST', path: '/api/admin/currencies', auth: 'admin', ignRequired: false,
+    async handle(ctx) {
+      const { db, audit } = ctx.app;
+      const { body, user } = ctx;
+      await ensureDefaultCurrencies(db);
+      const id = Number(body.id);
+      if (!Number.isInteger(id) || id < 1) fail(400, 'Specify a valid currency.');
+      const existing = await db.prepare('SELECT * FROM currencies WHERE id=?').get(id);
+      if (!existing) fail(404, 'Currency not found.');
+      const name = field(body.name ?? existing.name, 'Currency name', 2, 48);
+      const rate = existing.sort_order === 0 ? 1 : Number(body.rate);
+      if (!Number.isFinite(rate) || rate < 0.01 || rate > 1_000_000) fail(400, 'Rate must be between 0.01 and 1,000,000.');
+      try {
+        await db.prepare('UPDATE currencies SET name=?, rate=? WHERE id=?').run(name, rate, id);
+      } catch {
+        fail(409, 'A currency with that name already exists.');
+      }
+      await audit(user, `Currency updated: ${name} (rate ${rate})`, id);
+      ctx.json({ ok: true });
+    },
+  },
+  {
+    method: 'POST', path: '/api/admin/settings', auth: 'admin', ignRequired: false,
+    async handle(ctx) {
+      const { db, audit } = ctx.app;
+      const { body, user } = ctx;
+      await ensureDefaultCurrencies(db);
+      const fee = Number(body.middlemanFeePercent);
+      if (!Number.isFinite(fee) || fee < 0 || fee > 50) fail(400, 'Middleman fee must be between 0% and 50%.');
+      await db.prepare(
+        "INSERT INTO app_meta(key,value) VALUES('middleman_fee_percent',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+      ).run(String(Math.round(fee * 100) / 100));
+      await audit(user, `Middleman fee set to ${fee}%`, 0);
+      ctx.json({ ok: true });
     },
   },
   {

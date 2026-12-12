@@ -248,6 +248,14 @@ export interface ValueItem {
   updated: number;
 }
 
+export interface CurrencyItem {
+  id: number;
+  name: string;
+  rate: number;
+  icon_kind: 'gold' | 'raw' | 'purple';
+  sort_order: number;
+}
+
 export interface ValueChange {
   id: number;
   item_id: number | null;

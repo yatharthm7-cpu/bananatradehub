@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { LayoutGrid, PlusCircle, RefreshCw, Search, Table2 } from 'lucide-react';
-import { apiGet, formatRelativeTime, parseDetails } from '../api';
+import { apiGet, formatRelativeTime, parseDetails, peekCache } from '../api';
 import { useSession } from '../context/SessionContext';
 import { Link, navigate } from '../router';
 import type { Listing } from '../types';
@@ -12,8 +12,9 @@ import { TextBlockAnimation } from '../components/ui/TextBlockAnimation';
 
 export function TradesBoardPage() {
   const { session, signInWithDiscord } = useSession();
-  const [listings, setListings] = useState<Listing[]>([]);
-  const [loading, setLoading] = useState(true);
+  const cached = peekCache<Listing[]>('/listings');
+  const [listings, setListings] = useState<Listing[]>(cached || []);
+  const [loading, setLoading] = useState(!cached);
   const [error, setError] = useState('');
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<'All' | 'Rare' | 'P2W'>('All');

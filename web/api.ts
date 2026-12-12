@@ -8,10 +8,28 @@ export class ApiError extends Error {
   }
 }
 
+const getCache = new Map<string, { data: unknown; ts: number }>();
+
+export function peekCache<T>(path: string): T | null {
+  const hit = getCache.get(path);
+  return hit ? (hit.data as T) : null;
+}
+
+export function clearApiCache(prefix?: string): void {
+  if (!prefix) {
+    getCache.clear();
+    return;
+  }
+  for (const key of getCache.keys()) {
+    if (key.startsWith(prefix)) getCache.delete(key);
+  }
+}
+
 export async function apiGet<T>(path: string, signal?: AbortSignal): Promise<T> {
   const response = await fetch('/api' + path, { signal, credentials: 'same-origin' });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new ApiError(response.status, data.error || 'Request failed.');
+  getCache.set(path, { data, ts: Date.now() });
   return data as T;
 }
 

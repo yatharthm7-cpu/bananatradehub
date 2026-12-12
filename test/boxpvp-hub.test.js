@@ -92,6 +92,17 @@ for (const driver of ['SQLite', 'Turso']) {
     const stats = await h.request('/hub-stats');
     assert.equal(stats.itemsValued, 11);
     assert.equal(stats.middlemanFeePercent, 5);
+
+    // Currencies & global fee setting
+    const curRes = await h.request('/currencies');
+    assert.equal(curRes.currencies.length, 3);
+    assert.equal(curRes.currencies[0].name, 'Compressed Coin');
+    await h.request('/admin/currencies', 'seller', { id: curRes.currencies[1].id, name: 'Hack', rate: 2 }, 403);
+    await h.request('/admin/currencies', 'admin', { id: curRes.currencies[1].id, name: 'Compact Compressed Coin', rate: 10 });
+    await h.request('/admin/settings', 'admin', { middlemanFeePercent: 4 });
+    const updatedCur = await h.request('/currencies');
+    assert.equal(updatedCur.currencies[1].rate, 10);
+    assert.equal(updatedCur.middlemanFeePercent, 4);
   });
 
   test(`${driver}: middleman requests enforce ownership, notifications, and admin claim/completion`, async t => {

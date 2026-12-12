@@ -1,6 +1,7 @@
 import React from 'react';
+import { Copy, ExternalLink, Gamepad2, MessageSquare, Server, ShoppingBag } from 'lucide-react';
 import { OFFICIAL_LINKS } from './constants';
-import { SessionProvider } from './context/SessionContext';
+import { SessionProvider, useSession } from './context/SessionContext';
 import { useRoute } from './router';
 import { Header } from './components/Header';
 import { HomePage } from './pages/HomePage';
@@ -19,6 +20,86 @@ import { TradeRoomPage } from './pages/TradeRoomPage';
 import { VerifyPage } from './pages/VerifyPage';
 import { GuidePage } from './pages/GuidePage';
 import { AdminPage } from './pages/AdminPage';
+
+function FooterBar() {
+  const { notify } = useSession();
+  const copyIp = () => {
+    navigator.clipboard?.writeText(OFFICIAL_LINKS.serverIp)
+      .then(() => notify(`Copied ${OFFICIAL_LINKS.serverIp} to clipboard!`, 'success'))
+      .catch(() => notify(`Server IP: ${OFFICIAL_LINKS.serverIp}`, 'info'));
+  };
+
+  return (
+    <footer className="border-t border-[#F4D9A0]/15 bg-[#16110c]/95 py-8 text-xs text-[#BCA88E]">
+      <div className="mx-auto max-w-7xl space-y-5 px-4 sm:px-6">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <button
+            type="button"
+            onClick={copyIp}
+            className="flex items-center justify-between gap-2 rounded-2xl border border-[#F4D9A0]/20 bg-[#211912] px-4 py-3 text-left transition hover:border-[#F4D9A0]"
+          >
+            <div>
+              <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#C8792C]">
+                <Server className="h-3.5 w-3.5" /> Server IP
+              </div>
+              <div className="mt-0.5 text-sm font-bold text-[#F4D9A0]">{OFFICIAL_LINKS.serverIp}</div>
+            </div>
+            <Copy className="h-4 w-4 text-[#F4D9A0] opacity-75" />
+          </button>
+
+          <a
+            href={OFFICIAL_LINKS.storeUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="flex items-center justify-between gap-2 rounded-2xl border border-[#C8792C]/40 bg-[#211912] px-4 py-3 transition hover:border-[#F4D9A0]"
+          >
+            <div>
+              <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#F4D9A0]">
+                <ShoppingBag className="h-3.5 w-3.5" /> Official Store
+              </div>
+              <div className="mt-0.5 text-sm font-bold text-[#FAF3E6]">{OFFICIAL_LINKS.storeLabel}</div>
+            </div>
+            <ExternalLink className="h-4 w-4 text-[#F4D9A0] opacity-75" />
+          </a>
+
+          <a
+            href={OFFICIAL_LINKS.discordUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="flex items-center justify-between gap-2 rounded-2xl border border-[#F4D9A0]/20 bg-[#211912] px-4 py-3 transition hover:border-[#F4D9A0]"
+          >
+            <div>
+              <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#C8792C]">
+                <MessageSquare className="h-3.5 w-3.5" /> Official Discord
+              </div>
+              <div className="mt-0.5 text-sm font-bold text-[#FAF3E6]">{OFFICIAL_LINKS.discordLabel}</div>
+            </div>
+            <ExternalLink className="h-4 w-4 text-[#F4D9A0] opacity-75" />
+          </a>
+
+          <a
+            href={OFFICIAL_LINKS.fastClientUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="flex items-center justify-between gap-2 rounded-2xl border border-[#F4D9A0]/20 bg-[#211912] px-4 py-3 transition hover:border-[#F4D9A0]"
+          >
+            <div>
+              <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#F4D9A0]">
+                <Gamepad2 className="h-3.5 w-3.5" /> Use FastClient to play
+              </div>
+              <div className="mt-0.5 text-sm font-bold text-[#FAF3E6]">{OFFICIAL_LINKS.fastClientLabel}</div>
+            </div>
+            <ExternalLink className="h-4 w-4 text-[#F4D9A0] opacity-75" />
+          </a>
+        </div>
+
+        <div className="border-t border-[#F4D9A0]/10 pt-4 text-center text-[11px] text-[#BCA88E]">
+          BananaSMP Hub · BoxPvP Values, Verified Trades &amp; Middleman · Not affiliated with Mojang or Microsoft
+        </div>
+      </div>
+    </footer>
+  );
+}
 
 function RouterView() {
   const fullPath = useRoute();
@@ -52,19 +133,11 @@ function RouterView() {
     <div className="min-h-screen flex flex-col">
       <Header currentPath={pathname} />
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">
-        {page}
-      </main>
-      <footer className="border-t border-[#F4D9A0]/15 bg-[#16110c]/95 py-6 text-center text-xs text-[#BCA88E]">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 sm:flex-row sm:px-6">
-          <span>BananaSMP Hub · BoxPvP Values, Verified Trades &amp; Middleman · Not affiliated with Mojang or Microsoft</span>
-          <div className="flex flex-wrap items-center justify-center gap-4 font-semibold text-[#F4D9A0]">
-            <span>IP: {OFFICIAL_LINKS.serverIp}</span>
-            <a href={OFFICIAL_LINKS.storeUrl} target="_blank" rel="noreferrer" className="hover:underline">Store</a>
-            <a href={OFFICIAL_LINKS.discordUrl} target="_blank" rel="noreferrer" className="hover:underline">Official DC</a>
-            <a href={OFFICIAL_LINKS.fastClientUrl} target="_blank" rel="noreferrer" className="hover:underline">FastClient</a>
-          </div>
+        <div key={pathname} className="page-enter">
+          {page}
         </div>
-      </footer>
+      </main>
+      <FooterBar />
     </div>
   );
 }

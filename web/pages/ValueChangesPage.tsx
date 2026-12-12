@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { TrendingDown, TrendingUp } from 'lucide-react';
-import { apiGet, formatExactTime } from '../api';
+import { apiGet, formatExactTime, peekCache } from '../api';
 import type { ValueChange } from '../types';
 import { SpotlightCard } from '../components/ui/SpotlightCard';
 import { TextBlockAnimation } from '../components/ui/TextBlockAnimation';
 
 export function ValueChangesPage() {
-  const [changes, setChanges] = useState<ValueChange[]>([]);
-  const [loading, setLoading] = useState(true);
+  const cached = peekCache<ValueChange[]>('/value-changes');
+  const [changes, setChanges] = useState<ValueChange[]>(cached || []);
+  const [loading, setLoading] = useState(!cached);
   const [filter, setFilter] = useState<'all' | 'up' | 'down'>('all');
 
   useEffect(() => {

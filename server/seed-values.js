@@ -47,4 +47,28 @@ async function ensureDefaultValues(db) {
   });
 }
 
-module.exports = { ensureDefaultValues };
+const STARTER_CURRENCIES = [
+  { name: 'Compressed Coin', rate: 1, icon_kind: 'gold', sort_order: 0 },
+  { name: 'Compact Compressed Coin', rate: 9, icon_kind: 'raw', sort_order: 1 },
+  { name: 'Compressed End Coin', rate: 4, icon_kind: 'purple', sort_order: 2 },
+];
+
+async function ensureDefaultCurrencies(db) {
+  const seeded = await db.prepare("SELECT value FROM app_meta WHERE key='currencies_seeded'").get();
+  if (seeded) return;
+  await transaction(db, async () => {
+    const again = await db.prepare("SELECT value FROM app_meta WHERE key='currencies_seeded'").get();
+    if (again) return;
+    const count = (await db.prepare('SELECT count(*) AS total FROM currencies').get()).total;
+    if (count === 0) {
+      for (const c of STARTER_CURRENCIES) {
+        await db.prepare('INSERT INTO currencies(name,rate,icon_kind,sort_order) VALUES(?,?,?,?)')
+          .run(c.name, c.rate, c.icon_kind, c.sort_order);
+      }
+    }
+    await db.prepare("INSERT OR IGNORE INTO app_meta(key,value) VALUES('middleman_fee_percent','5')").run();
+    await db.prepare("INSERT OR IGNORE INTO app_meta(key,value) VALUES('currencies_seeded','1')").run();
+  });
+}
+
+module.exports = { ensureDefaultValues, ensureDefaultCurrencies };
