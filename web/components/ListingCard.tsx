@@ -14,7 +14,7 @@ export function ListingCard({ listing }: { listing: Listing }) {
   return (
     <CardTilt3D className="flex flex-col justify-between p-4">
       <div>
-        <div className="relative overflow-hidden rounded-xl border border-[#ffd426]/15 bg-[#0f0e0a] aspect-[16/10]">
+        <div className="relative overflow-hidden rounded-xl border border-[#F4D9A0]/15 bg-[#16110c] aspect-[16/10]">
           <img
             src={`/api/listings/${listing.id}/screenshot`}
             alt={`${listing.item} screenshot`}
@@ -25,24 +25,24 @@ export function ListingCard({ listing }: { listing: Listing }) {
             <span
               className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold tracking-wide backdrop-blur-md ${
                 listing.category === 'P2W'
-                  ? 'bg-[#ffae00]/25 text-[#ffd426] ring-1 ring-[#ffae00]/50'
-                  : 'bg-[#ffd426]/20 text-[#fff1ad] ring-1 ring-[#ffd426]/45'
+                  ? 'bg-[#C8792C]/25 text-[#F4D9A0] ring-1 ring-[#C8792C]/50'
+                  : 'bg-[#F4D9A0]/20 text-[#F4D9A0] ring-1 ring-[#F4D9A0]/45'
               }`}
             >
               <Sparkles className="h-3 w-3" /> {listing.category}
             </span>
           </div>
-          <div className="mono-num absolute bottom-2.5 right-2.5 rounded-full bg-black/80 px-2.5 py-0.5 text-xs font-bold text-[#ffd426] ring-1 ring-[#ffd426]/30 backdrop-blur-md">
+          <div className="mono-num absolute bottom-2.5 right-2.5 rounded-full bg-black/80 px-2.5 py-0.5 text-xs font-bold text-[#F4D9A0] ring-1 ring-[#F4D9A0]/30 backdrop-blur-md">
             ×{listing.quantity}
           </div>
         </div>
 
         <div className="mt-3.5">
-          <h3 className="text-base font-bold text-[#f4efdc] leading-snug">
+          <h3 className="text-base font-bold text-[#FAF3E6] leading-snug">
             {details?.customName ? (
               <>
                 <span>{details.customName}</span>{' '}
-                <span className="text-xs font-medium text-[#a39c82]">({listing.item})</span>
+                <span className="text-xs font-medium text-[#BCA88E]">({listing.item})</span>
               </>
             ) : (
               listing.item
@@ -54,29 +54,29 @@ export function ListingCard({ listing }: { listing: Listing }) {
               {enchantments.slice(0, 3).map(e => (
                 <span
                   key={e.name}
-                  className="rounded-md border border-[#ffd426]/25 bg-[#ffd426]/10 px-2 py-0.5 text-[11px] text-[#ffe57f]"
+                  className="rounded-md border border-[#F4D9A0]/25 bg-[#F4D9A0]/10 px-2 py-0.5 text-[11px] text-[#F4D9A0]"
                 >
                   {e.name} {e.level}
                 </span>
               ))}
               {enchantments.length > 3 && (
-                <span className="rounded-md bg-white/5 px-2 py-0.5 text-[11px] text-[#a39c82]">
+                <span className="rounded-md bg-white/5 px-2 py-0.5 text-[11px] text-[#BCA88E]">
                   +{enchantments.length - 3} more
                 </span>
               )}
             </div>
           )}
 
-          <p className="mt-2.5 text-xs text-[#d0c9b0] line-clamp-2">
-            <span className="font-semibold text-[#ffd426]">Wants:</span> {listing.wants}
+          <p className="mt-2.5 text-xs text-[#E6D5BC] line-clamp-2">
+            <span className="font-semibold text-[#F4D9A0]">Wants:</span> {listing.wants}
           </p>
         </div>
       </div>
 
-      <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#ffd426]/10 pt-3">
-        <Link to={`/player/${encodeURIComponent(listing.seller)}`} className="flex items-center gap-2 min-w-0 hover:text-[#ffd426]">
+      <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#F4D9A0]/10 pt-3">
+        <Link to={`/player/${encodeURIComponent(listing.seller)}`} className="flex items-center gap-2 min-w-0 hover:text-[#F4D9A0]">
           <PlayerSkin ign={listing.seller} view="avatar" size={26} />
-          <span className="truncate text-xs font-medium text-[#f4efdc] hover:text-[#ffd426]">{listing.seller}</span>
+          <span className="truncate text-xs font-medium text-[#FAF3E6] hover:text-[#F4D9A0]">{listing.seller}</span>
         </Link>
         <FlowButton
           text="Trade"

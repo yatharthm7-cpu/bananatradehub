@@ -64,12 +64,12 @@ export function MiddlemanRoomPage({ requestId }: { requestId: number }) {
     return () => window.clearInterval(timer);
   }, [requestId, session?.user?.id, load]);
 
-  if (loading) return <div className="h-96 animate-pulse rounded-3xl bg-[#17150f]" />;
+  if (loading) return <div className="h-96 animate-pulse rounded-3xl bg-[#211912]" />;
   if (error || !reqRow) {
     return (
       <SpotlightCard className="p-8 text-center space-y-3">
         <p className="text-sm text-[#ff6b5e]">{error || 'Middleman request not found.'}</p>
-        <button type="button" onClick={() => navigate('/middleman')} className="rounded-full border border-[#ffd426]/25 px-4 py-2 text-xs text-[#f4efdc]">
+        <button type="button" onClick={() => navigate('/middleman')} className="rounded-full border border-[#F4D9A0]/25 px-4 py-2 text-xs text-[#FAF3E6]">
           Back to Middleman
         </button>
       </SpotlightCard>
@@ -102,11 +102,11 @@ export function MiddlemanRoomPage({ requestId }: { requestId: number }) {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <button type="button" onClick={() => navigate('/middleman')} className="inline-flex items-center gap-1.5 text-xs font-bold text-[#a39c82] hover:text-[#ffd426]">
+        <button type="button" onClick={() => navigate('/middleman')} className="inline-flex items-center gap-1.5 text-xs font-bold text-[#BCA88E] hover:text-[#F4D9A0]">
           <ArrowLeft className="h-3.5 w-3.5" /> Back to Middleman
         </button>
-        <button type="button" onClick={() => void load(true)} className="inline-flex items-center gap-1.5 rounded-full border border-[#ffd426]/25 px-3.5 py-1.5 text-xs font-bold text-[#f4efdc]">
-          <RefreshCw className="h-3.5 w-3.5 text-[#ffd426]" /> Refresh
+        <button type="button" onClick={() => void load(true)} className="inline-flex items-center gap-1.5 rounded-full border border-[#F4D9A0]/25 px-3.5 py-1.5 text-xs font-bold text-[#FAF3E6]">
+          <RefreshCw className="h-3.5 w-3.5 text-[#F4D9A0]" /> Refresh
         </button>
       </div>
 
@@ -114,17 +114,17 @@ export function MiddlemanRoomPage({ requestId }: { requestId: number }) {
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="mono-num text-xs font-bold text-[#ffd426]">Middleman Room #{reqRow.id}</span>
-              <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-bold uppercase text-[#f4efdc]">{reqRow.status}</span>
+              <span className="mono-num text-xs font-bold text-[#F4D9A0]">Middleman Room #{reqRow.id}</span>
+              <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-bold uppercase text-[#FAF3E6]">{reqRow.status}</span>
             </div>
-            <h1 className="mt-2 text-xl font-black text-[#f4efdc]">{reqRow.items_summary}</h1>
-            <p className="mt-1 text-xs text-[#a39c82]">
+            <h1 className="mt-2 text-xl font-black text-[#FAF3E6]">{reqRow.items_summary}</h1>
+            <p className="mt-1 text-xs text-[#BCA88E]">
               Players:{' '}
-              <Link to={`/player/${encodeURIComponent(reqRow.requester_ign)}`} className="font-bold text-[#ffd426] hover:underline">
+              <Link to={`/player/${encodeURIComponent(reqRow.requester_ign)}`} className="font-bold text-[#F4D9A0] hover:underline">
                 {reqRow.requester_ign}
               </Link>{' '}
               ↔{' '}
-              <Link to={`/player/${encodeURIComponent(reqRow.counterpart_ign)}`} className="font-bold text-[#ffd426] hover:underline">
+              <Link to={`/player/${encodeURIComponent(reqRow.counterpart_ign)}`} className="font-bold text-[#F4D9A0] hover:underline">
                 {reqRow.counterpart_ign}
               </Link>
               {' · '}Fee: {reqRow.fee_payer}
@@ -137,7 +137,7 @@ export function MiddlemanRoomPage({ requestId }: { requestId: number }) {
               <button
                 type="button"
                 onClick={() => void run(`/middleman/${reqRow.id}/confirm`, {}, 'Confirmed participation!')}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#5fd38a] px-4 py-2 text-xs font-bold text-[#0f0e0a]"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#5fd38a] px-4 py-2 text-xs font-bold text-[#16110c]"
               >
                 <CheckCircle2 className="h-3.5 w-3.5" /> Confirm participation
               </button>
@@ -146,7 +146,7 @@ export function MiddlemanRoomPage({ requestId }: { requestId: number }) {
               <button
                 type="button"
                 onClick={() => void run(`/middleman/${reqRow.id}/claim`, {}, 'Middleman request claimed.')}
-                className="rounded-full bg-[#ffd426] px-4 py-2 text-xs font-bold text-[#1a1400]"
+                className="rounded-full bg-[#F4D9A0] px-4 py-2 text-xs font-bold text-[#1a120b]"
               >
                 Claim as Middleman
               </button>
@@ -155,7 +155,7 @@ export function MiddlemanRoomPage({ requestId }: { requestId: number }) {
               <button
                 type="button"
                 onClick={() => void run(`/middleman/${reqRow.id}/hold`, {}, 'Marked items held in-game.')}
-                className="rounded-full border border-[#ffd426] px-4 py-2 text-xs font-bold text-[#ffd426]"
+                className="rounded-full border border-[#F4D9A0] px-4 py-2 text-xs font-bold text-[#F4D9A0]"
               >
                 Mark items held in-game
               </button>
@@ -164,7 +164,7 @@ export function MiddlemanRoomPage({ requestId }: { requestId: number }) {
               <button
                 type="button"
                 onClick={() => void run(`/middleman/${reqRow.id}/complete`, {}, 'Middleman deal completed!')}
-                className="rounded-full bg-[#5fd38a] px-4 py-2 text-xs font-bold text-[#0f0e0a]"
+                className="rounded-full bg-[#5fd38a] px-4 py-2 text-xs font-bold text-[#16110c]"
               >
                 Release &amp; Complete
               </button>
@@ -186,7 +186,7 @@ export function MiddlemanRoomPage({ requestId }: { requestId: number }) {
             <div
               key={s.label}
               className={`rounded-xl border px-3 py-2 text-xs ${
-                s.done ? 'border-[#ffd426]/50 bg-[#ffd426]/15 text-[#f4efdc]' : 'border-white/10 bg-[#0f0e0a] text-[#a39c82]'
+                s.done ? 'border-[#F4D9A0]/50 bg-[#F4D9A0]/15 text-[#FAF3E6]' : 'border-white/10 bg-[#16110c] text-[#BCA88E]'
               }`}
             >
               <div className="mono-num text-[10px] font-bold opacity-70">Step {idx + 1}</div>
@@ -198,25 +198,25 @@ export function MiddlemanRoomPage({ requestId }: { requestId: number }) {
 
       {/* Coordination Chat */}
       <SpotlightCard className="p-6 space-y-4">
-        <div className="flex items-center gap-2 text-sm font-bold text-[#f4efdc]">
-          <ShieldCheck className="h-4 w-4 text-[#ffd426]" />
+        <div className="flex items-center gap-2 text-sm font-bold text-[#FAF3E6]">
+          <ShieldCheck className="h-4 w-4 text-[#F4D9A0]" />
           <span>Private Middleman Coordination Log</span>
         </div>
 
-        <div className="space-y-2.5 max-h-80 overflow-y-auto rounded-2xl border border-[#ffd426]/10 bg-[#0f0e0a] p-4">
+        <div className="space-y-2.5 max-h-80 overflow-y-auto rounded-2xl border border-[#F4D9A0]/10 bg-[#16110c] p-4">
           {messages.length === 0 ? (
-            <p className="text-center text-xs text-[#a39c82] py-4">No messages yet. Coordinate your in-game meetup here.</p>
+            <p className="text-center text-xs text-[#BCA88E] py-4">No messages yet. Coordinate your in-game meetup here.</p>
           ) : (
             messages.map(m => (
-              <div key={m.id} className="rounded-xl border border-white/5 bg-[#17150f] px-3.5 py-2.5 text-xs">
+              <div key={m.id} className="rounded-xl border border-white/5 bg-[#211912] px-3.5 py-2.5 text-xs">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-bold text-[#ffd426]">
+                  <span className="font-bold text-[#F4D9A0]">
                     {m.author_ign || 'Staff'}
                     {m.is_staff ? ' (Staff)' : ''}
                   </span>
-                  <span className="text-[10px] text-[#a39c82]">{formatExactTime(m.created)}</span>
+                  <span className="text-[10px] text-[#BCA88E]">{formatExactTime(m.created)}</span>
                 </div>
-                <p className="mt-1 text-[#f4efdc] whitespace-pre-wrap">{m.body}</p>
+                <p className="mt-1 text-[#FAF3E6] whitespace-pre-wrap">{m.body}</p>
               </div>
             ))
           )}
@@ -239,9 +239,9 @@ export function MiddlemanRoomPage({ requestId }: { requestId: number }) {
               value={msgText}
               onChange={e => setMsgText(e.target.value)}
               placeholder="Write a coordination message (server warp, timing, IGN)…"
-              className="flex-1 rounded-xl border border-[#ffd426]/20 bg-[#0f0e0a] px-3.5 py-2 text-xs text-[#f4efdc] outline-none focus:border-[#ffd426]"
+              className="flex-1 rounded-xl border border-[#F4D9A0]/20 bg-[#16110c] px-3.5 py-2 text-xs text-[#FAF3E6] outline-none focus:border-[#F4D9A0]"
             />
-            <button type="submit" className="inline-flex items-center gap-1.5 rounded-xl bg-[#ffd426] px-4 py-2 text-xs font-bold text-[#1a1400]">
+            <button type="submit" className="inline-flex items-center gap-1.5 rounded-xl bg-[#F4D9A0] px-4 py-2 text-xs font-bold text-[#1a120b]">
               <Send className="h-3.5 w-3.5" /> Send
             </button>
           </form>

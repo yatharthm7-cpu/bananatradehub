@@ -66,11 +66,11 @@ export function HeroVoxelScene() {
     const ambient = new THREE.AmbientLight(0xfff1c2, 0.8);
     scene.add(ambient);
 
-    const keyLight = new THREE.PointLight(0xffd426, 24, 16);
+    const keyLight = new THREE.PointLight(0xf4d9a0, 24, 16);
     keyLight.position.set(2.6, 2.4, 3.2);
     scene.add(keyLight);
 
-    const rimLight = new THREE.PointLight(0xff8c00, 18, 16);
+    const rimLight = new THREE.PointLight(0xc8792c, 20, 16);
     rimLight.position.set(-2.8, -1.6, 2.6);
     scene.add(rimLight);
 
@@ -78,8 +78,8 @@ export function HeroVoxelScene() {
     emeraldLight.position.set(0, 3.0, -2.0);
     scene.add(emeraldLight);
 
-    const obsidianTex = createPixelTexture(['#2e2a1c', '#14120c', '#1d1a11', '#262216'], 1);
-    const goldTex = createPixelTexture(['#fff0a6', '#ffd426', '#ffae00', '#d49000'], 7);
+    const obsidianTex = createPixelTexture(['#5B4632', '#241b13', '#38291d', '#4a3727'], 1);
+    const goldTex = createPixelTexture(['#FFF2D2', '#F4D9A0', '#C8792C', '#9E5B1B'], 7);
     const emeraldTex = createPixelTexture(['#a8ffcb', '#5fd38a', '#2ea860', '#80e5a8'], 13);
 
     const rootGroup = new THREE.Group();
@@ -105,11 +105,11 @@ export function HeroVoxelScene() {
     );
     const crateRing = new THREE.Mesh(
       new THREE.TorusGeometry(1.45, 0.045, 8, 36),
-      new THREE.MeshStandardMaterial({ color: 0xffd426, emissive: new THREE.Color('#ffae00'), emissiveIntensity: 0.45, metalness: 0.85, roughness: 0.2 }),
+      new THREE.MeshStandardMaterial({ color: 0xf4d9a0, emissive: new THREE.Color('#c8792c'), emissiveIntensity: 0.45, metalness: 0.85, roughness: 0.2 }),
     );
     const keyHead = new THREE.Mesh(
       new THREE.OctahedronGeometry(0.28, 0),
-      new THREE.MeshStandardMaterial({ map: goldTex, emissive: new THREE.Color('#ffd426'), emissiveIntensity: 0.65, metalness: 0.7, roughness: 0.2 }),
+      new THREE.MeshStandardMaterial({ map: goldTex, emissive: new THREE.Color('#c8792c'), emissiveIntensity: 0.65, metalness: 0.7, roughness: 0.2 }),
     );
     keyHead.position.set(1.45, 0, 0);
     crateGroup.add(crateCube, crateTrim, crateRing, keyHead);
@@ -130,7 +130,7 @@ export function HeroVoxelScene() {
         new THREE.BoxGeometry(0.26, 0.26, 0.26),
         new THREE.MeshStandardMaterial({
           map: i % 2 === 0 ? emeraldTex : goldTex,
-          emissive: new THREE.Color(i % 2 === 0 ? '#5fd38a' : '#ffd426'),
+          emissive: new THREE.Color(i % 2 === 0 ? '#5fd38a' : '#F4D9A0'),
           emissiveIntensity: 0.55,
         }),
       );
@@ -152,7 +152,7 @@ export function HeroVoxelScene() {
     eggMain.scale.set(0.86, 1.18, 0.86);
     const crownHalo = new THREE.Mesh(
       new THREE.TorusGeometry(1.38, 0.05, 6, 8),
-      new THREE.MeshStandardMaterial({ map: goldTex, emissive: new THREE.Color('#ffd426'), emissiveIntensity: 0.5, metalness: 0.85, roughness: 0.2 }),
+      new THREE.MeshStandardMaterial({ map: goldTex, emissive: new THREE.Color('#F4D9A0'), emissiveIntensity: 0.5, metalness: 0.85, roughness: 0.2 }),
     );
     dragonGroup.add(eggMain, crownHalo);
     rootGroup.add(dragonGroup);
@@ -167,7 +167,7 @@ export function HeroVoxelScene() {
     }
     const particleGeo = new THREE.BufferGeometry();
     particleGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    const particleMat = new THREE.PointsMaterial({ color: 0xffd426, size: 0.06, transparent: true, opacity: 0.75 });
+    const particleMat = new THREE.PointsMaterial({ color: 0xf4d9a0, size: 0.06, transparent: true, opacity: 0.75 });
     const particles = new THREE.Points(particleGeo, particleMat);
     scene.add(particles);
 
@@ -284,13 +284,13 @@ export function HeroVoxelScene() {
   ];
 
   return (
-    <div className="relative flex flex-col items-center justify-center rounded-3xl border border-[#ffd426]/20 bg-[#17150f]/85 p-4 shadow-[0_25px_80px_-20px_rgba(255,212,38,0.22)] backdrop-blur-md">
-      <div className="pointer-events-none absolute inset-0 rounded-3xl bg-gradient-to-b from-[#ffd426]/10 via-transparent to-[#ffae00]/5" />
+    <div className="relative flex flex-col items-center justify-center rounded-3xl border border-[#F4D9A0]/20 bg-[#211912]/85 p-4 shadow-[0_25px_80px_-20px_rgba(200,121,44,0.28)] backdrop-blur-md">
+      <div className="pointer-events-none absolute inset-0 rounded-3xl bg-gradient-to-b from-[#F4D9A0]/10 via-transparent to-[#C8792C]/10" />
       {webglFailed || reducedMotion ? (
         <div className="flex h-[300px] w-full items-center justify-center sm:h-[340px]">
           <div className="flex flex-col items-center gap-3 text-center">
-            <img src="/logo.png" alt="BananaSMP Trading Hub" className="h-28 w-28 rounded-2xl object-contain shadow-[0_0_40px_rgba(255,212,38,0.35)]" />
-            <p className="text-xs text-[#a39c82]">Interactive 3D showcase paused for reduced motion</p>
+            <img src="/logo.png" alt="BananaSMP Trading Hub" className="h-28 w-28 rounded-2xl object-contain shadow-[0_0_40px_rgba(244,217,160,0.35)]" />
+            <p className="text-xs text-[#BCA88E]">Interactive 3D showcase paused for reduced motion</p>
           </div>
         </div>
       ) : (
@@ -301,7 +301,7 @@ export function HeroVoxelScene() {
         />
       )}
 
-      <div className="relative z-10 mt-2 flex flex-wrap items-center justify-center gap-1.5 rounded-full border border-[#ffd426]/15 bg-[#0f0e0a]/90 p-1">
+      <div className="relative z-10 mt-2 flex flex-wrap items-center justify-center gap-1.5 rounded-full border border-[#F4D9A0]/20 bg-[#16110c]/90 p-1">
         {labels.map(item => (
           <button
             key={item.id}
@@ -309,8 +309,8 @@ export function HeroVoxelScene() {
             onClick={() => setMode(item.id)}
             className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
               mode === item.id
-                ? 'bg-gradient-to-r from-[#ffd426] to-[#ffae00] text-[#1a1400] shadow-sm'
-                : 'text-[#a39c82] hover:text-[#f4efdc]'
+                ? 'bg-gradient-to-r from-[#F4D9A0] to-[#C8792C] text-[#1a120b] shadow-sm'
+                : 'text-[#BCA88E] hover:text-[#FAF3E6]'
             }`}
           >
             {item.label}

@@ -2,19 +2,20 @@
 
 @layer base {
   :root {
-    --bg: #0f0e0a;
-    --surface: #17150f;
-    --surface-2: #201d14;
-    --surface-3: #2a2518;
-    --border: rgba(255, 212, 38, 0.14);
-    --border-strong: rgba(255, 212, 38, 0.42);
-    --accent: #ffd426;
-    --accent-amber: #ffae00;
-    --accent-ink: #1a1400;
+    --bg: #16110c;
+    --surface: #211912;
+    --surface-2: #2d2218;
+    --surface-3: #5B4632;
+    --border: rgba(244, 217, 160, 0.16);
+    --border-strong: rgba(200, 121, 44, 0.55);
+    --accent: #F4D9A0;
+    --accent-amber: #C8792C;
+    --accent-mocha: #5B4632;
+    --accent-ink: #1a120b;
     --good: #5fd38a;
     --bad: #ff6b5e;
-    --text: #f4efdc;
-    --muted: #a39c82;
+    --text: #FAF3E6;
+    --muted: #BCA88E;
   }
 
   html {
@@ -26,20 +27,40 @@
   body {
     font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     background:
-      radial-gradient(1200px 620px at 80% -10%, rgba(255, 212, 38, 0.12), transparent 60%),
-      radial-gradient(900px 520px at 10% 10%, rgba(255, 174, 0, 0.08), transparent 55%),
+      radial-gradient(1200px 640px at 50% -10%, rgba(200, 121, 44, 0.22), transparent 62%),
+      radial-gradient(900px 520px at 15% 15%, rgba(91, 70, 50, 0.28), transparent 60%),
+      radial-gradient(900px 520px at 85% 20%, rgba(244, 217, 160, 0.08), transparent 58%),
       var(--bg);
     min-height: 100vh;
     overflow-x: hidden;
   }
 }
 
-/* Signature Spotlight Card */
+/* Webstore Banner Float & Warm Backlight */
+@keyframes webstoreFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+.webstore-banner-float {
+  animation: webstoreFloat 4.6s ease-in-out infinite;
+  filter: drop-shadow(0 18px 34px rgba(200, 121, 44, 0.28));
+}
+
+.webstore-glow {
+  background: radial-gradient(circle at 50% 45%, rgba(244, 217, 160, 0.2), rgba(200, 121, 44, 0.14) 45%, transparent 72%);
+}
+
+/* Signature Spotlight Card (Mocha + Champagne Gold) */
 .spotlight-card {
   position: relative;
   border-radius: 1.25rem;
-  background: linear-gradient(165deg, rgba(26, 24, 18, 0.92), rgba(15, 14, 10, 0.96));
-  border: 1px solid rgba(255, 212, 38, 0.13);
+  background: linear-gradient(165deg, rgba(45, 34, 24, 0.9), rgba(26, 19, 13, 0.96));
+  border: 1px solid rgba(244, 217, 160, 0.15);
   overflow: hidden;
   transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
 }
@@ -53,8 +74,8 @@
   transition: opacity 0.25s ease;
   background: radial-gradient(
     420px circle at var(--spot-x, 50%) var(--spot-y, 50%),
-    rgba(255, 212, 38, 0.16),
-    rgba(255, 174, 0, 0.06) 45%,
+    rgba(244, 217, 160, 0.16),
+    rgba(200, 121, 44, 0.08) 45%,
     transparent 70%
   );
 }
@@ -64,7 +85,7 @@
 }
 
 .spotlight-card:hover {
-  border-color: rgba(255, 212, 38, 0.35);
+  border-color: rgba(244, 217, 160, 0.36);
 }
 
 /* 3D Perspective Tilt Card */
@@ -86,7 +107,7 @@
   transition: opacity 0.25s ease;
   background: radial-gradient(
     320px circle at var(--spot-x, 50%) var(--spot-y, 50%),
-    rgba(255, 240, 175, 0.1),
+    rgba(244, 217, 160, 0.11),
     transparent 65%
   );
 }
@@ -95,7 +116,7 @@
   opacity: 1;
 }
 
-/* Signature Flow Button (Banana-Gold) */
+/* Signature Flow Button (Champagne Gold & Burnt Amber) */
 .flow-btn {
   position: relative;
   display: inline-flex;
@@ -109,17 +130,17 @@
   font-size: 0.875rem;
   line-height: 1.2;
   cursor: pointer;
-  border: 1px solid rgba(255, 212, 38, 0.42);
-  background: rgba(26, 24, 18, 0.9);
-  color: #f4efdc;
+  border: 1px solid rgba(244, 217, 160, 0.42);
+  background: rgba(45, 34, 24, 0.9);
+  color: #FAF3E6;
   transition: color 0.28s ease, border-color 0.28s ease, transform 0.2s ease, box-shadow 0.28s ease;
 }
 
 .flow-btn-primary {
-  background: linear-gradient(135deg, rgba(255, 212, 38, 0.22), rgba(255, 174, 0, 0.18));
-  border-color: rgba(255, 212, 38, 0.65);
-  color: #fff6cf;
-  box-shadow: 0 8px 28px -10px rgba(255, 212, 38, 0.48);
+  background: linear-gradient(135deg, rgba(200, 121, 44, 0.34), rgba(244, 217, 160, 0.2));
+  border-color: rgba(244, 217, 160, 0.65);
+  color: #FAF3E6;
+  box-shadow: 0 8px 28px -10px rgba(200, 121, 44, 0.55);
 }
 
 .flow-btn .flow-bg {
@@ -127,7 +148,7 @@
   inset: 0;
   transform: scaleX(0);
   transform-origin: left center;
-  background: linear-gradient(135deg, #ffd426, #ffae00);
+  background: linear-gradient(135deg, #F4D9A0, #C8792C);
   transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
   z-index: 0;
 }
@@ -139,9 +160,9 @@
 
 .flow-btn:hover:not(:disabled),
 .flow-btn:focus-visible {
-  color: #1a1400;
+  color: #1a120b;
   border-color: transparent;
-  box-shadow: 0 12px 32px -8px rgba(255, 212, 38, 0.65);
+  box-shadow: 0 12px 32px -8px rgba(200, 121, 44, 0.65);
 }
 
 .flow-btn:active:not(:disabled) {
@@ -185,11 +206,11 @@
   transform: scaleX(0);
 }
 
-/* Glass & Grid textures */
+/* Warm Mocha Grid Texture */
 .obsidian-grid {
   background-image:
-    linear-gradient(rgba(255, 212, 38, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 212, 38, 0.03) 1px, transparent 1px);
+    linear-gradient(rgba(244, 217, 160, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(244, 217, 160, 0.035) 1px, transparent 1px);
   background-size: 40px 40px;
 }
 
@@ -200,6 +221,9 @@
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .webstore-banner-float {
+    animation: none !important;
   }
   .card-tilt-3d,
   .flow-btn .flow-bg,

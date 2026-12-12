@@ -29,10 +29,12 @@ const staticFiles = {
   '/styles.css': ['styles.css', 'text/css; charset=utf-8'],
   '/logo.png': ['logo.png', 'image/png'],
   '/banner.png': ['banner.png', 'image/png'],
+  '/banner-hero.png': ['banner-hero.png', 'image/png'],
 };
 const assetFallback = {
   '/logo.png': 'BananaSMP_Icon.png',
   '/banner.png': 'BananaSMP_Banner.png',
+  '/banner-hero.png': 'BananaSMP_Banner.png',
 };
 
 const SPA_PATHS = new Set(['/', '/admin', '/trades', '/post', '/guide', '/verify', '/values', '/changes', '/calculator', '/trades-board', '/middleman']);

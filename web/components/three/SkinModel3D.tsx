@@ -39,20 +39,20 @@ function buildFallbackSkinCanvas(): HTMLCanvasElement {
   ctx.fillStyle = '#1d1a12';
   ctx.fillRect(0, 0, 64, 64);
   // Head (0..32, 0..16) - face at (8,8,8,8)
-  ctx.fillStyle = '#ffd426';
+  ctx.fillStyle = '#F4D9A0';
   ctx.fillRect(8, 8, 8, 8);
-  ctx.fillStyle = '#1a1400';
+  ctx.fillStyle = '#1a120b';
   ctx.fillRect(9, 11, 2, 2);
   ctx.fillRect(13, 11, 2, 2);
-  ctx.fillStyle = '#ffae00';
+  ctx.fillStyle = '#C8792C';
   ctx.fillRect(8, 7, 8, 2);
   // Torso (16..40, 16..32)
   ctx.fillStyle = '#2a2518';
   ctx.fillRect(20, 20, 8, 12);
-  ctx.fillStyle = '#ffd426';
+  ctx.fillStyle = '#F4D9A0';
   ctx.fillRect(22, 22, 4, 8);
   // Arms & legs gold cuffs
-  ctx.fillStyle = '#ffd426';
+  ctx.fillStyle = '#F4D9A0';
   ctx.fillRect(44, 28, 4, 4);
   ctx.fillRect(36, 60, 4, 4);
   ctx.fillRect(4, 28, 4, 4);
@@ -90,7 +90,7 @@ export function SkinModel3D({ ign }: { ign: string }) {
     camera.position.set(0, 0.25, 4.4);
 
     scene.add(new THREE.AmbientLight(0xfff5d6, 1.1));
-    const keyLight = new THREE.PointLight(0xffd426, 14, 14);
+    const keyLight = new THREE.PointLight(0xf4d9a0, 14, 14);
     keyLight.position.set(2.5, 2.5, 3);
     scene.add(keyLight);
 
@@ -122,7 +122,7 @@ export function SkinModel3D({ ign }: { ign: string }) {
     // Pedestal
     const pedestal = new THREE.Mesh(
       new THREE.CylinderGeometry(0.95, 1.05, 0.16, 24),
-      new THREE.MeshStandardMaterial({ color: 0x201d14, metalness: 0.6, roughness: 0.35 }),
+      new THREE.MeshStandardMaterial({ color: 0x5b4632, metalness: 0.5, roughness: 0.4 }),
     );
     pedestal.position.y = -1.28;
     scene.add(pedestal);
@@ -200,16 +200,16 @@ export function SkinModel3D({ ign }: { ign: string }) {
 
   if (reducedMotion) {
     return (
-      <div className="flex h-[300px] items-center justify-center rounded-2xl border border-[#ffd426]/20 bg-[#0f0e0a]">
+      <div className="flex h-[300px] items-center justify-center rounded-2xl border border-[#F4D9A0]/20 bg-[#16110c]">
         <img src={`/api/minecraft/${encodeURIComponent(ign)}/body`} alt={ign} className="h-44 object-contain" />
       </div>
     );
   }
 
   return (
-    <div className="relative rounded-2xl border border-[#ffd426]/20 bg-[#0f0e0a] p-2">
+    <div className="relative rounded-2xl border border-[#F4D9A0]/20 bg-[#16110c] p-2">
       <div ref={mountRef} className="h-[300px] w-full cursor-grab active:cursor-grabbing" aria-label={`3D skin preview for ${ign}`} />
-      <div className="pb-1 text-center text-[11px] text-[#a39c82]">Drag to rotate 3D character</div>
+      <div className="pb-1 text-center text-[11px] text-[#BCA88E]">Drag to rotate 3D character</div>
     </div>
   );
 }

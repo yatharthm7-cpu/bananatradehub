@@ -80,7 +80,7 @@ export function CalculatorPage() {
     <SpotlightCard className="p-5 space-y-4">
       <div className="flex items-center justify-between">
         <h2 className={`text-base font-extrabold ${accentClass}`}>{title}</h2>
-        <span className="mono-num text-sm font-bold text-[#ffd426]">{sumRows(rows).toLocaleString()} coins</span>
+        <span className="mono-num text-sm font-bold text-[#F4D9A0]">{sumRows(rows).toLocaleString()} coins</span>
       </div>
 
       <div className="space-y-2.5">
@@ -94,7 +94,7 @@ export function CalculatorPage() {
                   const nextId = Number(e.target.value);
                   setRows(prev => prev.map(r => (r.key === row.key ? { ...r, itemId: nextId } : r)));
                 }}
-                className="flex-1 rounded-xl border border-[#ffd426]/20 bg-[#0f0e0a] px-3 py-2 text-xs text-[#f4efdc]"
+                className="flex-1 rounded-xl border border-[#F4D9A0]/20 bg-[#16110c] px-3 py-2 text-xs text-[#FAF3E6]"
               >
                 {items.map(it => (
                   <option key={it.id} value={it.id}>
@@ -111,9 +111,9 @@ export function CalculatorPage() {
                   const qty = Math.max(1, Number(e.target.value) || 1);
                   setRows(prev => prev.map(r => (r.key === row.key ? { ...r, quantity: qty } : r)));
                 }}
-                className="mono-num w-20 rounded-xl border border-[#ffd426]/20 bg-[#0f0e0a] px-2.5 py-2 text-xs text-[#f4efdc]"
+                className="mono-num w-20 rounded-xl border border-[#F4D9A0]/20 bg-[#16110c] px-2.5 py-2 text-xs text-[#FAF3E6]"
               />
-              <span className="mono-num hidden sm:inline w-20 text-right text-xs text-[#a39c82]">
+              <span className="mono-num hidden sm:inline w-20 text-right text-xs text-[#BCA88E]">
                 {((item?.value || 0) * row.quantity).toLocaleString()}
               </span>
               {rows.length > 1 && (
@@ -134,9 +134,9 @@ export function CalculatorPage() {
       <button
         type="button"
         onClick={() => addRow(side)}
-        className="inline-flex items-center gap-1.5 rounded-full border border-[#ffd426]/25 px-3.5 py-1.5 text-xs font-bold text-[#f4efdc] hover:border-[#ffd426]"
+        className="inline-flex items-center gap-1.5 rounded-full border border-[#F4D9A0]/25 px-3.5 py-1.5 text-xs font-bold text-[#FAF3E6] hover:border-[#F4D9A0]"
       >
-        <Plus className="h-3.5 w-3.5 text-[#ffd426]" /> Add item
+        <Plus className="h-3.5 w-3.5 text-[#F4D9A0]" /> Add item
       </button>
     </SpotlightCard>
   );
@@ -145,10 +145,10 @@ export function CalculatorPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <TextBlockAnimation blockColor="#ffd426" className="text-3xl font-black text-[#f4efdc]">
+          <TextBlockAnimation blockColor="#F4D9A0" className="text-3xl font-black text-[#FAF3E6]">
             3D Trade Calculator
           </TextBlockAnimation>
-          <p className="mt-1 text-sm text-[#a39c82]">Compare BoxPvP coin totals and estimate the 5% middleman fee.</p>
+          <p className="mt-1 text-sm text-[#BCA88E]">Compare BoxPvP coin totals and estimate the 5% middleman fee.</p>
         </div>
 
         <div className="flex gap-2">
@@ -158,9 +158,9 @@ export function CalculatorPage() {
               setGiveRows(getRows);
               setGetRows(giveRows);
             }}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#ffd426]/20 px-3.5 py-1.5 text-xs font-bold text-[#f4efdc] hover:border-[#ffd426]"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#F4D9A0]/20 px-3.5 py-1.5 text-xs font-bold text-[#FAF3E6] hover:border-[#F4D9A0]"
           >
-            <ArrowLeftRight className="h-3.5 w-3.5 text-[#ffd426]" /> Swap sides
+            <ArrowLeftRight className="h-3.5 w-3.5 text-[#F4D9A0]" /> Swap sides
           </button>
           <button
             type="button"
@@ -169,7 +169,7 @@ export function CalculatorPage() {
               setGiveRows([{ key: 'g0', itemId: items[0].id, quantity: 1 }]);
               setGetRows([{ key: 'r0', itemId: items[0].id, quantity: 1 }]);
             }}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#ffd426]/20 px-3.5 py-1.5 text-xs font-bold text-[#a39c82] hover:text-[#f4efdc]"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#F4D9A0]/20 px-3.5 py-1.5 text-xs font-bold text-[#BCA88E] hover:text-[#FAF3E6]"
           >
             <RotateCcw className="h-3.5 w-3.5" /> Reset
           </button>
@@ -192,7 +192,7 @@ export function CalculatorPage() {
             <span
               className={`rounded-full px-3.5 py-1 text-xs font-black uppercase tracking-wider ${
                 isFair
-                  ? 'bg-[#ffd426]/20 text-[#ffd426]'
+                  ? 'bg-[#F4D9A0]/20 text-[#F4D9A0]'
                   : diff > 0
                     ? 'bg-[#5fd38a]/20 text-[#5fd38a]'
                     : 'bg-[#ff6b5e]/20 text-[#ff6b5e]'
@@ -200,15 +200,15 @@ export function CalculatorPage() {
             >
               {isFair ? 'Fair Trade' : diff > 0 ? `Win (+${diff.toLocaleString()} coins)` : `Loss (${diff.toLocaleString()} coins)`}
             </span>
-            <span className="mono-num text-xs text-[#a39c82]">
-              Give: <strong className="text-[#f4efdc]">{giveTotal.toLocaleString()}</strong> · Get:{' '}
-              <strong className="text-[#f4efdc]">{getTotal.toLocaleString()}</strong>
+            <span className="mono-num text-xs text-[#BCA88E]">
+              Give: <strong className="text-[#FAF3E6]">{giveTotal.toLocaleString()}</strong> · Get:{' '}
+              <strong className="text-[#FAF3E6]">{getTotal.toLocaleString()}</strong>
             </span>
           </div>
 
-          <div className="rounded-2xl border border-[#ffd426]/15 bg-[#0f0e0a]/90 p-4 text-xs space-y-1">
-            <div className="font-bold text-[#ffd426]">Estimated 5% Middleman Fee: ~{fee.toLocaleString()} coins</div>
-            <p className="text-[#a39c82]">If split 50/50 between both players: ~{Math.round(fee / 2).toLocaleString()} coins each.</p>
+          <div className="rounded-2xl border border-[#F4D9A0]/15 bg-[#16110c]/90 p-4 text-xs space-y-1">
+            <div className="font-bold text-[#F4D9A0]">Estimated 5% Middleman Fee: ~{fee.toLocaleString()} coins</div>
+            <p className="text-[#BCA88E]">If split 50/50 between both players: ~{Math.round(fee / 2).toLocaleString()} coins each.</p>
           </div>
 
           <div className="flex flex-wrap gap-2.5">
@@ -228,7 +228,7 @@ export function CalculatorPage() {
                 const url = `${window.location.origin}/calculator?g=${encode(giveRows)}&r=${encode(getRows)}`;
                 navigator.clipboard?.writeText(url).then(() => notify('Shareable trade link copied!', 'success')).catch(() => {});
               }}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#ffd426]/30 px-4 py-2 text-xs font-bold text-[#ffd426] hover:bg-[#ffd426]/10"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#F4D9A0]/30 px-4 py-2 text-xs font-bold text-[#F4D9A0] hover:bg-[#F4D9A0]/10"
             >
               <Share2 className="h-3.5 w-3.5" /> Share link
             </button>

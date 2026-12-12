@@ -26,12 +26,12 @@ export function ItemPedestal3D({ category }: { category: string }) {
     camera.position.set(0, 0.35, 4.1);
 
     scene.add(new THREE.AmbientLight(0xfff1c2, 0.85));
-    const light = new THREE.PointLight(0xffd426, 22, 14);
+    const light = new THREE.PointLight(0xf4d9a0, 22, 14);
     light.position.set(2, 2.5, 2.5);
     scene.add(light);
 
-    const goldMat = new THREE.MeshStandardMaterial({ color: 0xffd426, emissive: new THREE.Color('#664d00'), metalness: 0.78, roughness: 0.22 });
-    const darkMat = new THREE.MeshStandardMaterial({ color: 0x1c1910, metalness: 0.5, roughness: 0.4 });
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xf4d9a0, emissive: new THREE.Color('#7a4312'), metalness: 0.78, roughness: 0.22 });
+    const darkMat = new THREE.MeshStandardMaterial({ color: 0x5b4632, metalness: 0.4, roughness: 0.45 });
 
     const base = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.2, 1.7), darkMat);
     base.position.y = -0.95;

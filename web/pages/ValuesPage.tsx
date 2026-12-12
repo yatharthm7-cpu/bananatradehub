@@ -62,17 +62,17 @@ export function ValuesPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <TextBlockAnimation blockColor="#ffd426" className="text-3xl font-black text-[#f4efdc]">
+          <TextBlockAnimation blockColor="#F4D9A0" className="text-3xl font-black text-[#FAF3E6]">
             BoxPvP Value List
           </TextBlockAnimation>
-          <p className="mt-1 text-sm text-[#a39c82]">Official coin valuations, demand tiers, and market trends.</p>
+          <p className="mt-1 text-sm text-[#BCA88E]">Official coin valuations, demand tiers, and market trends.</p>
         </div>
-        <div className="flex gap-1.5 rounded-full border border-[#ffd426]/20 bg-[#17150f] p-1">
+        <div className="flex gap-1.5 rounded-full border border-[#F4D9A0]/20 bg-[#211912] p-1">
           <button
             type="button"
             onClick={() => setView('table')}
             className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${
-              view === 'table' ? 'bg-[#ffd426] text-[#1a1400]' : 'text-[#a39c82]'
+              view === 'table' ? 'bg-[#F4D9A0] text-[#1a120b]' : 'text-[#BCA88E]'
             }`}
           >
             <Table2 className="h-3.5 w-3.5" /> Table
@@ -81,7 +81,7 @@ export function ValuesPage() {
             type="button"
             onClick={() => setView('cards')}
             className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${
-              view === 'cards' ? 'bg-[#ffd426] text-[#1a1400]' : 'text-[#a39c82]'
+              view === 'cards' ? 'bg-[#F4D9A0] text-[#1a120b]' : 'text-[#BCA88E]'
             }`}
           >
             <LayoutGrid className="h-3.5 w-3.5" /> 3D Cards
@@ -91,13 +91,13 @@ export function ValuesPage() {
 
       <SpotlightCard className="p-4 grid gap-3 sm:grid-cols-12">
         <label className="relative sm:col-span-5">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#a39c82]" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#BCA88E]" />
           <input
             type="search"
             value={query}
             onChange={e => setQuery(e.target.value)}
             placeholder="Search items…"
-            className="w-full rounded-xl border border-[#ffd426]/20 bg-[#0f0e0a] py-2 pl-9 pr-3 text-sm text-[#f4efdc] outline-none focus:border-[#ffd426]"
+            className="w-full rounded-xl border border-[#F4D9A0]/20 bg-[#16110c] py-2 pl-9 pr-3 text-sm text-[#FAF3E6] outline-none focus:border-[#F4D9A0]"
           />
         </label>
 
@@ -108,7 +108,7 @@ export function ValuesPage() {
               type="button"
               onClick={() => setCategory(cat)}
               className={`rounded-full px-3 py-1 text-xs font-bold transition ${
-                category === cat ? 'bg-[#ffd426] text-[#1a1400]' : 'border border-[#ffd426]/15 text-[#a39c82] hover:text-[#f4efdc]'
+                category === cat ? 'bg-[#F4D9A0] text-[#1a120b]' : 'border border-[#F4D9A0]/15 text-[#BCA88E] hover:text-[#FAF3E6]'
               }`}
             >
               {cat}
@@ -120,7 +120,7 @@ export function ValuesPage() {
           value={demand}
           onChange={e => setDemand(e.target.value)}
           aria-label="Filter by demand"
-          className="sm:col-span-3 rounded-xl border border-[#ffd426]/20 bg-[#0f0e0a] px-3 py-2 text-sm text-[#f4efdc]"
+          className="sm:col-span-3 rounded-xl border border-[#F4D9A0]/20 bg-[#16110c] px-3 py-2 text-sm text-[#FAF3E6]"
         >
           <option value="All">All Demand</option>
           <option value="High">High Demand</option>
@@ -130,14 +130,14 @@ export function ValuesPage() {
       </SpotlightCard>
 
       {loading ? (
-        <div className="h-64 animate-pulse rounded-3xl bg-[#17150f]" />
+        <div className="h-64 animate-pulse rounded-3xl bg-[#211912]" />
       ) : filtered.length === 0 ? (
-        <SpotlightCard className="p-8 text-center text-sm text-[#a39c82]">No items match your search.</SpotlightCard>
+        <SpotlightCard className="p-8 text-center text-sm text-[#BCA88E]">No items match your search.</SpotlightCard>
       ) : view === 'table' ? (
         <SpotlightCard className="p-4 overflow-x-auto">
           <table className="w-full min-w-[560px] text-left text-sm">
             <thead>
-              <tr className="border-b border-[#ffd426]/15 text-xs uppercase tracking-wider text-[#a39c82]">
+              <tr className="border-b border-[#F4D9A0]/15 text-xs uppercase tracking-wider text-[#BCA88E]">
                 <th className="py-3 px-3">Item</th>
                 <th className="py-3 px-3">Category</th>
                 <th className="py-3 px-3">Value (coins)</th>
@@ -146,29 +146,29 @@ export function ValuesPage() {
                 <th className="py-3 px-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#ffd426]/10">
+            <tbody className="divide-y divide-[#F4D9A0]/10">
               {filtered.map(item => (
-                <tr key={item.id} className="hover:bg-[#ffd426]/[0.03]">
-                  <td className="py-3 px-3 font-bold text-[#f4efdc]">
-                    <button type="button" onClick={() => navigate(`/values/${item.id}`)} className="text-left hover:text-[#ffd426] hover:underline">
+                <tr key={item.id} className="hover:bg-[#F4D9A0]/[0.03]">
+                  <td className="py-3 px-3 font-bold text-[#FAF3E6]">
+                    <button type="button" onClick={() => navigate(`/values/${item.id}`)} className="text-left hover:text-[#F4D9A0] hover:underline">
                       {item.name}
                     </button>
                   </td>
-                  <td className="py-3 px-3 text-xs text-[#a39c82]">{item.category}</td>
-                  <td className="mono-num py-3 px-3 font-extrabold text-[#ffd426]">{item.value.toLocaleString()}</td>
+                  <td className="py-3 px-3 text-xs text-[#BCA88E]">{item.category}</td>
+                  <td className="mono-num py-3 px-3 font-extrabold text-[#F4D9A0]">{item.value.toLocaleString()}</td>
                   <td className="py-3 px-3">
                     <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
                       item.demand === 'High'
-                        ? 'bg-[#ffd426]/20 text-[#ffd426]'
+                        ? 'bg-[#F4D9A0]/20 text-[#F4D9A0]'
                         : item.demand === 'Mid'
-                          ? 'bg-white/10 text-[#f4efdc]'
-                          : 'bg-white/5 text-[#a39c82]'
+                          ? 'bg-white/10 text-[#FAF3E6]'
+                          : 'bg-white/5 text-[#BCA88E]'
                     }`}>
                       {item.demand}
                     </span>
                   </td>
                   <td className={`py-3 px-3 font-bold ${
-                    item.trend === 'up' ? 'text-[#5fd38a]' : item.trend === 'down' ? 'text-[#ff6b5e]' : 'text-[#a39c82]'
+                    item.trend === 'up' ? 'text-[#5fd38a]' : item.trend === 'down' ? 'text-[#ff6b5e]' : 'text-[#BCA88E]'
                   }`}>
                     <div className="flex items-center gap-2.5">
                       <Sparkline points={item.history || [item.value]} trend={item.trend} />
@@ -183,7 +183,7 @@ export function ValuesPage() {
                       className={`inline-flex items-center rounded-lg border px-2 py-1 text-xs ${
                         watchedIds.includes(item.id)
                           ? 'border-[#5fd38a]/50 bg-[#5fd38a]/15 text-[#5fd38a]'
-                          : 'border-[#ffd426]/20 text-[#a39c82] hover:text-[#ffd426]'
+                          : 'border-[#F4D9A0]/20 text-[#BCA88E] hover:text-[#F4D9A0]'
                       }`}
                     >
                       <Bell className="h-3 w-3" />
@@ -191,7 +191,7 @@ export function ValuesPage() {
                     <button
                       type="button"
                       onClick={() => navigate(`/calculator?add=${item.id}`)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-[#ffd426]/30 px-2.5 py-1 text-xs font-bold text-[#ffd426] hover:bg-[#ffd426] hover:text-[#1a1400]"
+                      className="inline-flex items-center gap-1 rounded-lg border border-[#F4D9A0]/30 px-2.5 py-1 text-xs font-bold text-[#F4D9A0] hover:bg-[#F4D9A0] hover:text-[#1a120b]"
                     >
                       <Calculator className="h-3 w-3" /> Add
                     </button>
@@ -207,32 +207,32 @@ export function ValuesPage() {
             <CardTilt3D key={item.id} className="p-5 flex flex-col justify-between gap-4">
               <div className="tilt-elevate space-y-2">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="rounded-full border border-[#ffd426]/25 px-2.5 py-0.5 text-[#a39c82]">{item.category}</span>
+                  <span className="rounded-full border border-[#F4D9A0]/25 px-2.5 py-0.5 text-[#BCA88E]">{item.category}</span>
                   <span className={`font-bold ${
-                    item.trend === 'up' ? 'text-[#5fd38a]' : item.trend === 'down' ? 'text-[#ff6b5e]' : 'text-[#a39c82]'
+                    item.trend === 'up' ? 'text-[#5fd38a]' : item.trend === 'down' ? 'text-[#ff6b5e]' : 'text-[#BCA88E]'
                   }`}>
                     {item.trend === 'up' ? '▲ Rising' : item.trend === 'down' ? '▼ Falling' : '— Stable'}
                   </span>
                 </div>
-                <h3 className="text-lg font-extrabold text-[#f4efdc]">
-                  <button type="button" onClick={() => navigate(`/values/${item.id}`)} className="text-left hover:text-[#ffd426] hover:underline">
+                <h3 className="text-lg font-extrabold text-[#FAF3E6]">
+                  <button type="button" onClick={() => navigate(`/values/${item.id}`)} className="text-left hover:text-[#F4D9A0] hover:underline">
                     {item.name}
                   </button>
                 </h3>
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1.5 text-2xl font-black text-[#ffd426] mono-num">
+                  <div className="flex items-center gap-1.5 text-2xl font-black text-[#F4D9A0] mono-num">
                     <Coins className="h-5 w-5" />
                     <span>{item.value.toLocaleString()}</span>
                   </div>
                   <Sparkline points={item.history || [item.value]} trend={item.trend} />
                 </div>
               </div>
-              <div className="flex items-center justify-between border-t border-[#ffd426]/10 pt-3 text-xs">
-                <span className="text-[#a39c82]">Demand: <strong className="text-[#f4efdc]">{item.demand}</strong></span>
+              <div className="flex items-center justify-between border-t border-[#F4D9A0]/10 pt-3 text-xs">
+                <span className="text-[#BCA88E]">Demand: <strong className="text-[#FAF3E6]">{item.demand}</strong></span>
                 <button
                   type="button"
                   onClick={() => navigate(`/calculator?add=${item.id}`)}
-                  className="rounded-full bg-[#ffd426]/15 px-3 py-1 font-bold text-[#ffd426] hover:bg-[#ffd426] hover:text-[#1a1400]"
+                  className="rounded-full bg-[#F4D9A0]/15 px-3 py-1 font-bold text-[#F4D9A0] hover:bg-[#F4D9A0] hover:text-[#1a120b]"
                 >
                   + Calculator
                 </button>

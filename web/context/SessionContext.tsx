@@ -165,7 +165,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
               ? 'border-rose-500/40 bg-rose-950/90 text-rose-100'
               : toast.tone === 'success'
                 ? 'border-emerald-500/40 bg-emerald-950/90 text-emerald-100'
-                : 'border-[#ffd426]/40 bg-[#17150f]/95 text-[#f4efdc]'
+                : 'border-[#F4D9A0]/40 bg-[#211912]/95 text-[#FAF3E6]'
           }`}
         >
           {toast.message}
@@ -180,12 +180,12 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
           onClick={e => { if (e.target === e.currentTarget) setIgnOpen(false); }}
         >
-          <form onSubmit={submitIgn} className="w-full max-w-md rounded-3xl border border-[#ffd426]/20 bg-[#17150f] p-6 shadow-2xl">
-            <h2 className="text-lg font-bold text-[#f4efdc]">Set your Minecraft Java IGN</h2>
-            <p className="mt-1.5 text-sm text-[#a39c82]">
+          <form onSubmit={submitIgn} className="w-full max-w-md rounded-3xl border border-[#F4D9A0]/20 bg-[#211912] p-6 shadow-2xl">
+            <h2 className="text-lg font-bold text-[#FAF3E6]">Set your Minecraft Java IGN</h2>
+            <p className="mt-1.5 text-sm text-[#BCA88E]">
               Your IGN is self-reported and displayed beside your listings, trades, and middleman requests. It cannot be changed later.
             </p>
-            <label className="mt-4 block text-xs font-semibold uppercase tracking-wider text-[#d9d2ba]">
+            <label className="mt-4 block text-xs font-semibold uppercase tracking-wider text-[#E6D5BC]">
               Minecraft IGN
               <input
                 type="text"
@@ -196,7 +196,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
                 value={ignInput}
                 onChange={e => setIgnInput(e.target.value)}
                 placeholder="e.g. Notch"
-                className="mt-1.5 w-full rounded-xl border border-[#ffd426]/20 bg-[#0f0e0a] px-3.5 py-2.5 text-sm text-[#f4efdc] outline-none focus:border-[#ffd426]"
+                className="mt-1.5 w-full rounded-xl border border-[#F4D9A0]/20 bg-[#16110c] px-3.5 py-2.5 text-sm text-[#FAF3E6] outline-none focus:border-[#F4D9A0]"
               />
             </label>
             {ignError && <p role="alert" className="mt-3 text-sm text-[#ff6b5e]">{ignError}</p>}
@@ -204,14 +204,14 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
               <button
                 type="button"
                 onClick={() => setIgnOpen(false)}
-                className="rounded-xl border border-[#ffd426]/20 px-4 py-2 text-sm text-[#d9d2ba] hover:bg-white/5"
+                className="rounded-xl border border-[#F4D9A0]/20 px-4 py-2 text-sm text-[#E6D5BC] hover:bg-white/5"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={ignSaving}
-                className="rounded-xl bg-gradient-to-r from-[#ffd426] to-[#ffae00] px-4 py-2 text-sm font-bold text-[#1a1400] disabled:opacity-50"
+                className="rounded-xl bg-gradient-to-r from-[#F4D9A0] to-[#C8792C] px-4 py-2 text-sm font-bold text-[#1a120b] disabled:opacity-50"
               >
                 {ignSaving ? 'Saving…' : 'Save IGN'}
               </button>

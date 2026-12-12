@@ -36,25 +36,25 @@ export function NotificationBell() {
           setOpen(next);
           if (next) void refreshNotifications();
         }}
-        className="relative flex h-9 w-9 items-center justify-center rounded-full border border-[#ffd426]/20 bg-[#17150f] text-[#f4efdc] transition hover:border-[#ffd426] focus-visible:outline-2 focus-visible:outline-[#ffd426]"
+        className="relative flex h-9 w-9 items-center justify-center rounded-full border border-[#F4D9A0]/20 bg-[#211912] text-[#FAF3E6] transition hover:border-[#F4D9A0] focus-visible:outline-2 focus-visible:outline-[#F4D9A0]"
       >
-        <Bell className="h-4 w-4 text-[#ffd426]" aria-hidden="true" />
+        <Bell className="h-4 w-4 text-[#F4D9A0]" aria-hidden="true" />
         {unreadCount > 0 && (
-          <span className="mono-num absolute -right-1 -top-1 flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-gradient-to-r from-[#ffd426] to-[#ffae00] px-1 text-[10px] font-bold text-[#1a1400]">
+          <span className="mono-num absolute -right-1 -top-1 flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-gradient-to-r from-[#F4D9A0] to-[#C8792C] px-1 text-[10px] font-bold text-[#1a120b]">
             {unreadCount > 99 ? '99+' : unreadCount}
           </span>
         )}
       </button>
 
       {open && (
-        <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl border border-[#ffd426]/25 bg-[#17150f]/95 p-3 shadow-2xl backdrop-blur-xl z-50">
-          <div className="flex items-center justify-between border-b border-[#ffd426]/15 pb-2.5 px-1">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#ffd426]">Notifications</span>
+        <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl border border-[#F4D9A0]/25 bg-[#211912]/95 p-3 shadow-2xl backdrop-blur-xl z-50">
+          <div className="flex items-center justify-between border-b border-[#F4D9A0]/15 pb-2.5 px-1">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#F4D9A0]">Notifications</span>
             {unreadCount > 0 && (
               <button
                 type="button"
                 onClick={() => void markRead()}
-                className="inline-flex items-center gap-1 text-xs text-[#ffd426] hover:underline"
+                className="inline-flex items-center gap-1 text-xs text-[#F4D9A0] hover:underline"
               >
                 <CheckCheck className="h-3.5 w-3.5" />
                 Mark all read
@@ -64,7 +64,7 @@ export function NotificationBell() {
 
           <div className="mt-2 max-h-80 space-y-1.5 overflow-y-auto pr-0.5">
             {notifications.length === 0 ? (
-              <p className="py-6 text-center text-xs text-[#a39c82]">No notifications yet.</p>
+              <p className="py-6 text-center text-xs text-[#BCA88E]">No notifications yet.</p>
             ) : (
               notifications.map(item => (
                 <button
@@ -77,15 +77,15 @@ export function NotificationBell() {
                   }}
                   className={`w-full rounded-xl border p-2.5 text-left transition ${
                     item.read_at
-                      ? 'border-white/5 bg-white/[0.02] text-[#a39c82] hover:bg-white/[0.05]'
-                      : 'border-[#ffd426]/35 bg-[#ffd426]/10 text-[#f4efdc] hover:bg-[#ffd426]/15'
+                      ? 'border-white/5 bg-white/[0.02] text-[#BCA88E] hover:bg-white/[0.05]'
+                      : 'border-[#F4D9A0]/35 bg-[#F4D9A0]/10 text-[#FAF3E6] hover:bg-[#F4D9A0]/15'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-semibold">{item.title}</span>
-                    <span className="text-[11px] text-[#a39c82]">{formatRelativeTime(item.created)}</span>
+                    <span className="text-[11px] text-[#BCA88E]">{formatRelativeTime(item.created)}</span>
                   </div>
-                  <p className="mt-1 text-xs leading-relaxed text-[#d9d2ba]">{item.body}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-[#E6D5BC]">{item.body}</p>
                 </button>
               ))
             )}

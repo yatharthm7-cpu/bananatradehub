@@ -32,9 +32,9 @@ export function ListingDetailPage({ listingId }: { listingId: number }) {
 
   if (error || !listing) {
     return (
-      <div className="rounded-3xl border border-white/10 bg-[#17150f] p-8 text-center">
+      <div className="rounded-3xl border border-white/10 bg-[#211912] p-8 text-center">
         <h2 className="text-lg font-bold text-white">Listing unavailable</h2>
-        <p className="mt-1.5 text-sm text-[#a39c82]">{error || 'This listing is no longer available.'}</p>
+        <p className="mt-1.5 text-sm text-[#BCA88E]">{error || 'This listing is no longer available.'}</p>
         <button
           type="button"
           onClick={() => navigate('/')}
@@ -65,14 +65,14 @@ export function ListingDetailPage({ listingId }: { listingId: number }) {
       <button
         type="button"
         onClick={() => navigate('/')}
-        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#d9d2ba] hover:text-white"
+        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#E6D5BC] hover:text-white"
       >
         <ArrowLeft className="h-3.5 w-3.5" /> Back to marketplace
       </button>
 
       <div className="grid gap-6 lg:grid-cols-12">
         <SpotlightCard className="lg:col-span-6 p-4">
-          <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#0f0e0a]">
+          <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#16110c]">
             <img src={screenshotUrl} alt={`${listing.item} proof`} className="w-full max-h-[460px] object-contain" />
             <button
               type="button"
@@ -83,7 +83,7 @@ export function ListingDetailPage({ listingId }: { listingId: number }) {
               <Maximize2 className="h-3.5 w-3.5" /> Zoom
             </button>
           </div>
-          <p className="mt-3 flex items-center gap-1.5 text-xs text-[#a39c82]">
+          <p className="mt-3 flex items-center gap-1.5 text-xs text-[#BCA88E]">
             <ShieldCheck className="h-4 w-4 text-emerald-400 shrink-0" />
             <span>Staff-reviewed submitted screenshot. In-game item ownership and delivery remain player-performed.</span>
           </p>
@@ -92,53 +92,53 @@ export function ListingDetailPage({ listingId }: { listingId: number }) {
         <SpotlightCard className="lg:col-span-6 p-6 flex flex-col justify-between space-y-6">
           <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-[#ffd426]/20 px-3 py-0.5 text-xs font-bold text-[#fff0a6] ring-1 ring-[#ffd426]/40">
+              <span className="rounded-full bg-[#F4D9A0]/20 px-3 py-0.5 text-xs font-bold text-[#F4D9A0] ring-1 ring-[#F4D9A0]/40">
                 {listing.category}
               </span>
               <span className="mono-num rounded-full bg-white/10 px-3 py-0.5 text-xs font-bold text-white">
                 Quantity: {listing.quantity}
               </span>
-              <span className="text-xs text-[#a39c82]">Posted {formatExactTime(listing.created)}</span>
+              <span className="text-xs text-[#BCA88E]">Posted {formatExactTime(listing.created)}</span>
             </div>
 
             <div>
               <h1 className="text-2xl font-extrabold text-white sm:text-3xl">
                 {details?.customName || listing.item}
               </h1>
-              {details?.customName && <p className="text-sm text-[#a39c82]">Base item: {listing.item}</p>}
+              {details?.customName && <p className="text-sm text-[#BCA88E]">Base item: {listing.item}</p>}
             </div>
 
-            <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-[#0f0e0a] p-3">
+            <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-[#16110c] p-3">
               <PlayerSkin ign={listing.seller} view="avatar" size={38} />
               <div>
-                <div className="text-xs text-[#a39c82]">Seller (self-reported IGN)</div>
+                <div className="text-xs text-[#BCA88E]">Seller (self-reported IGN)</div>
                 <div className="text-sm font-bold text-white">{listing.seller}</div>
               </div>
             </div>
 
-            <div className="space-y-2 rounded-2xl border border-white/10 bg-[#0f0e0a] p-4 text-sm">
+            <div className="space-y-2 rounded-2xl border border-white/10 bg-[#16110c] p-4 text-sm">
               <div>
                 <span className="text-xs font-semibold uppercase tracking-wider text-[#ffd166]">Looking for</span>
                 <p className="mt-0.5 text-white">{listing.wants}</p>
               </div>
               {details?.rarityReason && (
                 <div className="pt-2 border-t border-white/5">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-[#a39c82]">Rarity / shop origin</span>
-                  <p className="mt-0.5 text-[#f4efdc]">{details.rarityReason}</p>
+                  <span className="text-xs font-semibold uppercase tracking-wider text-[#BCA88E]">Rarity / shop origin</span>
+                  <p className="mt-0.5 text-[#FAF3E6]">{details.rarityReason}</p>
                 </div>
               )}
               {details?.durability !== null && details?.durability !== undefined && (
                 <div className="pt-2 border-t border-white/5">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-[#a39c82]">Durability</span>
+                  <span className="text-xs font-semibold uppercase tracking-wider text-[#BCA88E]">Durability</span>
                   <p className="mono-num mt-0.5 text-white">{details.durability}%</p>
                 </div>
               )}
               {details && details.enchantments.length > 0 && (
                 <div className="pt-2 border-t border-white/5">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-[#a39c82]">Enchantments</span>
+                  <span className="text-xs font-semibold uppercase tracking-wider text-[#BCA88E]">Enchantments</span>
                   <div className="mt-1.5 flex flex-wrap gap-1.5">
                     {details.enchantments.map(e => (
-                      <span key={e.name} className="rounded-lg border border-[#ffd426]/30 bg-[#ffd426]/10 px-2.5 py-0.5 text-xs text-[#ffe57f]">
+                      <span key={e.name} className="rounded-lg border border-[#F4D9A0]/30 bg-[#F4D9A0]/10 px-2.5 py-0.5 text-xs text-[#F4D9A0]">
                         {e.name} {e.level}
                       </span>
                     ))}
@@ -147,8 +147,8 @@ export function ListingDetailPage({ listingId }: { listingId: number }) {
               )}
               {listing.notes && (
                 <div className="pt-2 border-t border-white/5">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-[#a39c82]">Seller notes</span>
-                  <p className="mt-0.5 text-[#d9d2ba] whitespace-pre-wrap">{listing.notes}</p>
+                  <span className="text-xs font-semibold uppercase tracking-wider text-[#BCA88E]">Seller notes</span>
+                  <p className="mt-0.5 text-[#E6D5BC] whitespace-pre-wrap">{listing.notes}</p>
                 </div>
               )}
             </div>

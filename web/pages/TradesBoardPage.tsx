@@ -49,19 +49,19 @@ export function TradesBoardPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <TextBlockAnimation blockColor="#ffd426" className="text-3xl font-black text-[#f4efdc]">
+          <TextBlockAnimation blockColor="#F4D9A0" className="text-3xl font-black text-[#FAF3E6]">
             Trade Board
           </TextBlockAnimation>
-          <p className="mt-1 text-sm text-[#a39c82]">Live staff-approved Rare &amp; P2W listings from BananaSMP players.</p>
+          <p className="mt-1 text-sm text-[#BCA88E]">Live staff-approved Rare &amp; P2W listings from BananaSMP players.</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="flex gap-1 rounded-full border border-[#ffd426]/20 bg-[#17150f] p-1">
+          <div className="flex gap-1 rounded-full border border-[#F4D9A0]/20 bg-[#211912] p-1">
             <button
               type="button"
               onClick={() => setView('table')}
               className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold ${
-                view === 'table' ? 'bg-[#ffd426] text-[#1a1400]' : 'text-[#a39c82]'
+                view === 'table' ? 'bg-[#F4D9A0] text-[#1a120b]' : 'text-[#BCA88E]'
               }`}
             >
               <Table2 className="h-3.5 w-3.5" /> Board
@@ -70,7 +70,7 @@ export function TradesBoardPage() {
               type="button"
               onClick={() => setView('cards')}
               className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold ${
-                view === 'cards' ? 'bg-[#ffd426] text-[#1a1400]' : 'text-[#a39c82]'
+                view === 'cards' ? 'bg-[#F4D9A0] text-[#1a120b]' : 'text-[#BCA88E]'
               }`}
             >
               <LayoutGrid className="h-3.5 w-3.5" /> 3D Grid
@@ -88,13 +88,13 @@ export function TradesBoardPage() {
 
       <SpotlightCard className="p-3.5 flex flex-wrap items-center justify-between gap-3">
         <label className="relative flex-1 min-w-[220px]">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#a39c82]" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#BCA88E]" />
           <input
             type="search"
             value={query}
             onChange={e => setQuery(e.target.value)}
             placeholder="Search offering, wants, or player IGN…"
-            className="w-full rounded-xl border border-[#ffd426]/20 bg-[#0f0e0a] py-2 pl-9 pr-3 text-sm text-[#f4efdc] outline-none focus:border-[#ffd426]"
+            className="w-full rounded-xl border border-[#F4D9A0]/20 bg-[#16110c] py-2 pl-9 pr-3 text-sm text-[#FAF3E6] outline-none focus:border-[#F4D9A0]"
           />
         </label>
 
@@ -105,7 +105,7 @@ export function TradesBoardPage() {
               type="button"
               onClick={() => setCategory(c)}
               className={`rounded-full px-3.5 py-1.5 text-xs font-bold ${
-                category === c ? 'bg-[#ffd426] text-[#1a1400]' : 'border border-[#ffd426]/20 text-[#a39c82]'
+                category === c ? 'bg-[#F4D9A0] text-[#1a120b]' : 'border border-[#F4D9A0]/20 text-[#BCA88E]'
               }`}
             >
               {c}
@@ -115,30 +115,30 @@ export function TradesBoardPage() {
       </SpotlightCard>
 
       {loading ? (
-        <div className="h-64 animate-pulse rounded-3xl bg-[#17150f]" />
+        <div className="h-64 animate-pulse rounded-3xl bg-[#211912]" />
       ) : error ? (
         <SpotlightCard className="p-6 flex items-center justify-between gap-4 border-[#ff6b5e]/40">
           <span className="text-sm text-[#ff6b5e]">{error}</span>
-          <button type="button" onClick={() => void load()} className="inline-flex items-center gap-1.5 rounded-full border border-[#ff6b5e]/40 px-4 py-1.5 text-xs font-bold text-[#f4efdc]">
+          <button type="button" onClick={() => void load()} className="inline-flex items-center gap-1.5 rounded-full border border-[#ff6b5e]/40 px-4 py-1.5 text-xs font-bold text-[#FAF3E6]">
             <RefreshCw className="h-3.5 w-3.5" /> Retry
           </button>
         </SpotlightCard>
       ) : listings.length === 0 ? (
         <SpotlightCard className="p-12 text-center space-y-3">
-          <h2 className="text-lg font-bold text-[#f4efdc]">No open trades on the board yet</h2>
-          <p className="text-sm text-[#a39c82]">Only staff-approved Rare and P2W submissions appear here.</p>
+          <h2 className="text-lg font-bold text-[#FAF3E6]">No open trades on the board yet</h2>
+          <p className="text-sm text-[#BCA88E]">Only staff-approved Rare and P2W submissions appear here.</p>
           <FlowButton
             text={session?.user ? 'Post the first trade' : 'Sign in with Discord'}
             onClick={() => (session?.user ? navigate('/post') : void signInWithDiscord())}
           />
         </SpotlightCard>
       ) : filtered.length === 0 ? (
-        <SpotlightCard className="p-8 text-center text-sm text-[#a39c82]">No listings match your search.</SpotlightCard>
+        <SpotlightCard className="p-8 text-center text-sm text-[#BCA88E]">No listings match your search.</SpotlightCard>
       ) : view === 'table' ? (
         <SpotlightCard className="p-4 overflow-x-auto">
           <table className="w-full min-w-[640px] text-left text-sm">
             <thead>
-              <tr className="border-b border-[#ffd426]/15 text-xs uppercase tracking-wider text-[#a39c82]">
+              <tr className="border-b border-[#F4D9A0]/15 text-xs uppercase tracking-wider text-[#BCA88E]">
                 <th className="py-3 px-3">Player</th>
                 <th className="py-3 px-3">Offering</th>
                 <th className="py-3 px-3">Wants</th>
@@ -146,35 +146,35 @@ export function TradesBoardPage() {
                 <th className="py-3 px-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#ffd426]/10">
+            <tbody className="divide-y divide-[#F4D9A0]/10">
               {filtered.map(l => {
                 const details = parseDetails(l.details);
                 return (
-                  <tr key={l.id} className="hover:bg-[#ffd426]/[0.03]">
+                  <tr key={l.id} className="hover:bg-[#F4D9A0]/[0.03]">
                     <td className="py-3 px-3">
-                      <Link to={`/player/${encodeURIComponent(l.seller)}`} className="flex items-center gap-2 hover:text-[#ffd426]">
+                      <Link to={`/player/${encodeURIComponent(l.seller)}`} className="flex items-center gap-2 hover:text-[#F4D9A0]">
                         <PlayerSkin ign={l.seller} view="avatar" size={26} />
-                        <span className="font-semibold text-[#f4efdc] hover:text-[#ffd426]">{l.seller}</span>
+                        <span className="font-semibold text-[#FAF3E6] hover:text-[#F4D9A0]">{l.seller}</span>
                       </Link>
                     </td>
                     <td className="py-3 px-3">
-                      <span className="font-bold text-[#ffd426]">{l.quantity} × {details?.customName || l.item}</span>
-                      <span className="ml-2 rounded-full border border-[#ffd426]/25 px-2 py-0.5 text-[10px] text-[#a39c82]">{l.category}</span>
+                      <span className="font-bold text-[#F4D9A0]">{l.quantity} × {details?.customName || l.item}</span>
+                      <span className="ml-2 rounded-full border border-[#F4D9A0]/25 px-2 py-0.5 text-[10px] text-[#BCA88E]">{l.category}</span>
                     </td>
-                    <td className="py-3 px-3 text-xs text-[#d9d2ba]">{l.wants}</td>
-                    <td className="py-3 px-3 text-xs text-[#a39c82]">{formatRelativeTime(l.created)}</td>
+                    <td className="py-3 px-3 text-xs text-[#E6D5BC]">{l.wants}</td>
+                    <td className="py-3 px-3 text-xs text-[#BCA88E]">{formatRelativeTime(l.created)}</td>
                     <td className="py-3 px-3 text-right space-x-2">
                       <button
                         type="button"
                         onClick={() => navigate(`/listing/${l.id}`)}
-                        className="rounded-lg bg-[#ffd426] px-3 py-1 text-xs font-bold text-[#1a1400]"
+                        className="rounded-lg bg-[#F4D9A0] px-3 py-1 text-xs font-bold text-[#1a120b]"
                       >
                         Trade
                       </button>
                       <button
                         type="button"
                         onClick={() => navigate(`/middleman?counterpart=${encodeURIComponent(l.seller)}&items=${encodeURIComponent(`${l.quantity}x ${l.item} for ${l.wants}`)}`)}
-                        className="rounded-lg border border-[#ffd426]/30 px-2.5 py-1 text-xs font-semibold text-[#ffd426] hover:bg-[#ffd426]/10"
+                        className="rounded-lg border border-[#F4D9A0]/30 px-2.5 py-1 text-xs font-semibold text-[#F4D9A0] hover:bg-[#F4D9A0]/10"
                       >
                         Middleman
                       </button>

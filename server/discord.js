@@ -20,7 +20,7 @@ function configuredDiscord(env = process.env) {
   return {
     clientId, clientSecret, redirectUri, guildId, adminIds, feedChannelId, tradeRadarRoleId,
     botToken: env.DISCORD_TOKEN || null,
-    inviteUrl: env.DISCORD_INVITE_URL || null,
+    inviteUrl: env.DISCORD_INVITE_URL || 'https://discord.gg/bananasmp',
     roleId: () => {
       if (!snowflake(verifiedRoleId)) throw new Error('Configure DISCORD_VERIFIED_ROLE_ID.');
       return verifiedRoleId;

@@ -37,12 +37,12 @@ export function TradeScale3D({ giveTotal, getTotal }: TradeScale3DProps) {
     camera.position.set(0, 0.6, 4.3);
 
     scene.add(new THREE.AmbientLight(0xfff1c2, 0.9));
-    const goldLight = new THREE.PointLight(0xffd426, 20, 12);
+    const goldLight = new THREE.PointLight(0xf4d9a0, 20, 12);
     goldLight.position.set(1.5, 2.2, 2.5);
     scene.add(goldLight);
 
-    const goldMat = new THREE.MeshStandardMaterial({ color: 0xffd426, metalness: 0.75, roughness: 0.25 });
-    const darkMat = new THREE.MeshStandardMaterial({ color: 0x242015, metalness: 0.5, roughness: 0.4 });
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xf4d9a0, emissive: new THREE.Color('#6b3c10'), emissiveIntensity: 0.35, metalness: 0.75, roughness: 0.25 });
+    const darkMat = new THREE.MeshStandardMaterial({ color: 0x5b4632, metalness: 0.4, roughness: 0.45 });
     const leftMat = new THREE.MeshStandardMaterial({ color: 0xff6b5e, emissive: new THREE.Color('#4a140f'), metalness: 0.4, roughness: 0.3 });
     const rightMat = new THREE.MeshStandardMaterial({ color: 0x5fd38a, emissive: new THREE.Color('#0f3d21'), metalness: 0.4, roughness: 0.3 });
 
@@ -95,7 +95,7 @@ export function TradeScale3D({ giveTotal, getTotal }: TradeScale3DProps) {
       <div ref={mountRef} className="h-[140px] w-full max-w-[260px]" aria-hidden="true" />
       <div className="mt-1 flex w-full max-w-[260px] items-center justify-between gap-4 px-2 text-[11px] font-semibold">
         <span className="text-[#ff6b5e]">Give</span>
-        <span className="text-[#a39c82]">3D Balance</span>
+        <span className="text-[#BCA88E]">3D Balance</span>
         <span className="text-[#5fd38a]">Get</span>
       </div>
     </div>

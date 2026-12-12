@@ -12,7 +12,7 @@ export function Sparkline({ points, trend }: { points: number[]; trend: 'up' | '
     const y = h - 3 - ((val - min) / span) * (h - 6);
     return `${x.toFixed(1)},${y.toFixed(1)}`;
   });
-  const stroke = trend === 'up' ? '#5fd38a' : trend === 'down' ? '#ff6b5e' : '#ffd426';
+  const stroke = trend === 'up' ? '#5fd38a' : trend === 'down' ? '#ff6b5e' : '#F4D9A0';
 
   return (
     <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} className="overflow-visible" aria-hidden="true">

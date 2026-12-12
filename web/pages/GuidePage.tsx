@@ -43,10 +43,10 @@ export function GuidePage() {
     <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <TextBlockAnimation blockColor="#ffd426" className="text-3xl font-extrabold text-white">
+          <TextBlockAnimation blockColor="#F4D9A0" className="text-3xl font-extrabold text-white">
             BananaSMP Trading Guide
           </TextBlockAnimation>
-          <p className="mt-1 text-sm text-[#a39c82]">
+          <p className="mt-1 text-sm text-[#BCA88E]">
             Everything you need to know before posting or accepting a trade.
           </p>
         </div>
@@ -58,11 +58,11 @@ export function GuidePage() {
           const Icon = rule.icon;
           return (
             <SpotlightCard key={rule.title} className="p-6 space-y-3">
-              <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#ffd426]/15 text-[#ffd426]">
+              <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#F4D9A0]/15 text-[#F4D9A0]">
                 <Icon className="h-5 w-5" />
               </div>
               <h2 className="text-base font-bold text-white">{rule.title}</h2>
-              <p className="text-xs leading-relaxed text-[#d9d2ba]">{rule.body}</p>
+              <p className="text-xs leading-relaxed text-[#E6D5BC]">{rule.body}</p>
             </SpotlightCard>
           );
         })}

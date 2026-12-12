@@ -175,9 +175,9 @@ export function OfferBuilder({ submitLabel, initialItems, onSubmit, onCancel }: 
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-[#17150f] px-4 py-2.5 text-xs text-[#d9d2ba]">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-[#211912] px-4 py-2.5 text-xs text-[#E6D5BC]">
         <span>Offer 1–3 Rare or P2W items with readable in-game screenshots.</span>
-        <span className={`mono-num font-semibold ${totalBytes > maxBytes ? 'text-rose-400' : 'text-[#ffd426]'}`}>
+        <span className={`mono-num font-semibold ${totalBytes > maxBytes ? 'text-rose-400' : 'text-[#F4D9A0]'}`}>
           New uploads: {(totalBytes / 1024).toFixed(0)} / 2048 KiB
         </span>
       </div>
@@ -191,9 +191,9 @@ export function OfferBuilder({ submitLabel, initialItems, onSubmit, onCancel }: 
           draft.quantity <= (draft.originalQuantity ?? 0);
 
         return (
-          <div key={draft.key} className="rounded-2xl border border-white/10 bg-[#17150f] p-4 space-y-3">
+          <div key={draft.key} className="rounded-2xl border border-white/10 bg-[#211912] p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#ffd426]">Offered item #{idx + 1}</span>
+              <span className="text-xs font-bold uppercase tracking-wider text-[#F4D9A0]">Offered item #{idx + 1}</span>
               {items.length > 1 && (
                 <button
                   type="button"
@@ -206,7 +206,7 @@ export function OfferBuilder({ submitLabel, initialItems, onSubmit, onCancel }: 
             </div>
 
             <div className="grid gap-3 sm:grid-cols-3">
-              <label className="block text-xs text-[#d9d2ba]">
+              <label className="block text-xs text-[#E6D5BC]">
                 Catalog item
                 <select
                   value={draft.catalogId}
@@ -218,7 +218,7 @@ export function OfferBuilder({ submitLabel, initialItems, onSubmit, onCancel }: 
                       category: e.target.value === 'server-item' ? draft.category : 'Rare',
                     });
                   }}
-                  className="mt-1 w-full rounded-xl border border-white/12 bg-[#0f0e0a] px-3 py-2 text-sm text-white"
+                  className="mt-1 w-full rounded-xl border border-white/12 bg-[#16110c] px-3 py-2 text-sm text-white"
                 >
                   {catalog.map(c => (
                     <option key={c.id} value={c.id}>{c.name}</option>
@@ -226,19 +226,19 @@ export function OfferBuilder({ submitLabel, initialItems, onSubmit, onCancel }: 
                 </select>
               </label>
 
-              <label className="block text-xs text-[#d9d2ba]">
+              <label className="block text-xs text-[#E6D5BC]">
                 Category
                 <select
                   value={draft.category}
                   onChange={e => updateItem(draft.key, { category: e.target.value as 'Rare' | 'P2W' })}
-                  className="mt-1 w-full rounded-xl border border-white/12 bg-[#0f0e0a] px-3 py-2 text-sm text-white"
+                  className="mt-1 w-full rounded-xl border border-white/12 bg-[#16110c] px-3 py-2 text-sm text-white"
                 >
                   <option value="Rare">Rare</option>
                   <option value="P2W" disabled={draft.catalogId !== 'server-item'}>P2W (Other BananaSMP item)</option>
                 </select>
               </label>
 
-              <label className="block text-xs text-[#d9d2ba]">
+              <label className="block text-xs text-[#E6D5BC]">
                 Quantity
                 <input
                   type="number"
@@ -247,13 +247,13 @@ export function OfferBuilder({ submitLabel, initialItems, onSubmit, onCancel }: 
                   required
                   value={draft.quantity}
                   onChange={e => updateItem(draft.key, { quantity: Number(e.target.value) })}
-                  className="mono-num mt-1 w-full rounded-xl border border-white/12 bg-[#0f0e0a] px-3 py-2 text-sm text-white"
+                  className="mono-num mt-1 w-full rounded-xl border border-white/12 bg-[#16110c] px-3 py-2 text-sm text-white"
                 />
               </label>
             </div>
 
             {catalogEntry?.custom && (
-              <label className="block text-xs text-[#d9d2ba]">
+              <label className="block text-xs text-[#E6D5BC]">
                 Exact item name
                 <input
                   type="text"
@@ -263,13 +263,13 @@ export function OfferBuilder({ submitLabel, initialItems, onSubmit, onCancel }: 
                   value={draft.item}
                   onChange={e => updateItem(draft.key, { item: e.target.value })}
                   placeholder="Exact server item or gear name"
-                  className="mt-1 w-full rounded-xl border border-white/12 bg-[#0f0e0a] px-3 py-2 text-sm text-white"
+                  className="mt-1 w-full rounded-xl border border-white/12 bg-[#16110c] px-3 py-2 text-sm text-white"
                 />
               </label>
             )}
 
             <div className="grid gap-3 sm:grid-cols-2">
-              <label className="block text-xs text-[#d9d2ba]">
+              <label className="block text-xs text-[#E6D5BC]">
                 Custom name (optional)
                 <input
                   type="text"
@@ -277,11 +277,11 @@ export function OfferBuilder({ submitLabel, initialItems, onSubmit, onCancel }: 
                   value={draft.customName}
                   onChange={e => updateItem(draft.key, { customName: e.target.value })}
                   placeholder="In-game anvil name"
-                  className="mt-1 w-full rounded-xl border border-white/12 bg-[#0f0e0a] px-3 py-2 text-sm text-white"
+                  className="mt-1 w-full rounded-xl border border-white/12 bg-[#16110c] px-3 py-2 text-sm text-white"
                 />
               </label>
 
-              <label className="block text-xs text-[#d9d2ba]">
+              <label className="block text-xs text-[#E6D5BC]">
                 Durability % (optional)
                 <input
                   type="number"
@@ -290,12 +290,12 @@ export function OfferBuilder({ submitLabel, initialItems, onSubmit, onCancel }: 
                   value={draft.durability}
                   onChange={e => updateItem(draft.key, { durability: e.target.value })}
                   placeholder="0–100"
-                  className="mono-num mt-1 w-full rounded-xl border border-white/12 bg-[#0f0e0a] px-3 py-2 text-sm text-white"
+                  className="mono-num mt-1 w-full rounded-xl border border-white/12 bg-[#16110c] px-3 py-2 text-sm text-white"
                 />
               </label>
             </div>
 
-            <label className="block text-xs text-[#d9d2ba]">
+            <label className="block text-xs text-[#E6D5BC]">
               Rarity or shop origin (10–300 chars)
               <input
                 type="text"
@@ -305,23 +305,23 @@ export function OfferBuilder({ submitLabel, initialItems, onSubmit, onCancel }: 
                 value={draft.rarityReason}
                 onChange={e => updateItem(draft.key, { rarityReason: e.target.value })}
                 placeholder="How this item was obtained or why it qualifies as Rare/P2W"
-                className="mt-1 w-full rounded-xl border border-white/12 bg-[#0f0e0a] px-3 py-2 text-sm text-white"
+                className="mt-1 w-full rounded-xl border border-white/12 bg-[#16110c] px-3 py-2 text-sm text-white"
               />
             </label>
 
             <div className="grid gap-3 sm:grid-cols-2">
-              <label className="block text-xs text-[#d9d2ba]">
+              <label className="block text-xs text-[#E6D5BC]">
                 Enchantments (optional, one per line: Name:Level)
                 <textarea
                   rows={2}
                   value={draft.enchantmentsText}
                   onChange={e => updateItem(draft.key, { enchantmentsText: e.target.value })}
                   placeholder={'Mending:1\nUnbreaking:3'}
-                  className="mt-1 w-full rounded-xl border border-white/12 bg-[#0f0e0a] px-3 py-2 text-xs text-white"
+                  className="mt-1 w-full rounded-xl border border-white/12 bg-[#16110c] px-3 py-2 text-xs text-white"
                 />
               </label>
 
-              <label className="block text-xs text-[#d9d2ba]">
+              <label className="block text-xs text-[#E6D5BC]">
                 Item notes (optional)
                 <textarea
                   rows={2}
@@ -329,13 +329,13 @@ export function OfferBuilder({ submitLabel, initialItems, onSubmit, onCancel }: 
                   value={draft.notes}
                   onChange={e => updateItem(draft.key, { notes: e.target.value })}
                   placeholder="Additional details for the other player"
-                  className="mt-1 w-full rounded-xl border border-white/12 bg-[#0f0e0a] px-3 py-2 text-xs text-white"
+                  className="mt-1 w-full rounded-xl border border-white/12 bg-[#16110c] px-3 py-2 text-xs text-white"
                 />
               </label>
             </div>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
-              <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-dashed border-[#ffd426]/50 bg-[#ffd426]/10 px-3.5 py-2 text-xs font-semibold text-[#e6d1ff] hover:bg-[#ffd426]/20">
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-dashed border-[#F4D9A0]/50 bg-[#F4D9A0]/10 px-3.5 py-2 text-xs font-semibold text-[#e6d1ff] hover:bg-[#F4D9A0]/20">
                 <ImagePlus className="h-4 w-4" />
                 <span>{draft.screenshot ? 'Replace screenshot' : 'Upload screenshot (PNG/JPEG/WebP)'}</span>
                 <input
@@ -368,7 +368,7 @@ export function OfferBuilder({ submitLabel, initialItems, onSubmit, onCancel }: 
         <button
           type="button"
           onClick={() => setItems(prev => [...prev, emptyItem()])}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 px-3.5 py-2 text-xs font-semibold text-[#f4efdc] hover:bg-white/5"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 px-3.5 py-2 text-xs font-semibold text-[#FAF3E6] hover:bg-white/5"
         >
           <Plus className="h-3.5 w-3.5" /> Add another item ({items.length}/3)
         </button>

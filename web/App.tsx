@@ -1,4 +1,5 @@
 import React from 'react';
+import { OFFICIAL_LINKS } from './constants';
 import { SessionProvider } from './context/SessionContext';
 import { useRoute } from './router';
 import { Header } from './components/Header';
@@ -53,8 +54,16 @@ function RouterView() {
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">
         {page}
       </main>
-      <footer className="border-t border-[#ffd426]/15 bg-[#0f0e0a]/95 py-6 text-center text-xs text-[#a39c82]">
-        BananaSMP Hub · BoxPvP Values, Verified Trades &amp; Middleman · Not affiliated with Mojang or Microsoft
+      <footer className="border-t border-[#F4D9A0]/15 bg-[#16110c]/95 py-6 text-center text-xs text-[#BCA88E]">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 sm:flex-row sm:px-6">
+          <span>BananaSMP Hub · BoxPvP Values, Verified Trades &amp; Middleman · Not affiliated with Mojang or Microsoft</span>
+          <div className="flex flex-wrap items-center justify-center gap-4 font-semibold text-[#F4D9A0]">
+            <span>IP: {OFFICIAL_LINKS.serverIp}</span>
+            <a href={OFFICIAL_LINKS.storeUrl} target="_blank" rel="noreferrer" className="hover:underline">Store</a>
+            <a href={OFFICIAL_LINKS.discordUrl} target="_blank" rel="noreferrer" className="hover:underline">Official DC</a>
+            <a href={OFFICIAL_LINKS.fastClientUrl} target="_blank" rel="noreferrer" className="hover:underline">FastClient</a>
+          </div>
+        </div>
       </footer>
     </div>
   );

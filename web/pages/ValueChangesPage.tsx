@@ -27,10 +27,10 @@ export function ValueChangesPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <TextBlockAnimation blockColor="#ffd426" className="text-3xl font-black text-[#f4efdc]">
+          <TextBlockAnimation blockColor="#F4D9A0" className="text-3xl font-black text-[#FAF3E6]">
             Value Changes
           </TextBlockAnimation>
-          <p className="mt-1 text-sm text-[#a39c82]">Historical BoxPvP valuation updates recorded by staff.</p>
+          <p className="mt-1 text-sm text-[#BCA88E]">Historical BoxPvP valuation updates recorded by staff.</p>
         </div>
 
         <div className="flex gap-2">
@@ -46,7 +46,7 @@ export function ValueChangesPage() {
               type="button"
               onClick={() => setFilter(id)}
               className={`rounded-full px-4 py-1.5 text-xs font-bold ${
-                filter === id ? 'bg-[#ffd426] text-[#1a1400]' : 'border border-[#ffd426]/20 text-[#a39c82] hover:text-[#f4efdc]'
+                filter === id ? 'bg-[#F4D9A0] text-[#1a120b]' : 'border border-[#F4D9A0]/20 text-[#BCA88E] hover:text-[#FAF3E6]'
               }`}
             >
               {label}
@@ -56,12 +56,12 @@ export function ValueChangesPage() {
       </div>
 
       {loading ? (
-        <div className="h-64 animate-pulse rounded-3xl bg-[#17150f]" />
+        <div className="h-64 animate-pulse rounded-3xl bg-[#211912]" />
       ) : (
         <SpotlightCard className="p-4 overflow-x-auto">
           <table className="w-full min-w-[580px] text-left text-sm">
             <thead>
-              <tr className="border-b border-[#ffd426]/15 text-xs uppercase tracking-wider text-[#a39c82]">
+              <tr className="border-b border-[#F4D9A0]/15 text-xs uppercase tracking-wider text-[#BCA88E]">
                 <th className="py-3 px-3">Date</th>
                 <th className="py-3 px-3">Item</th>
                 <th className="py-3 px-3">Old</th>
@@ -70,28 +70,28 @@ export function ValueChangesPage() {
                 <th className="py-3 px-3">Reason</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#ffd426]/10">
+            <tbody className="divide-y divide-[#F4D9A0]/10">
               {visible.map(c => {
                 const diff = c.new_value - c.old_value;
                 const up = diff > 0;
                 const down = diff < 0;
                 const pct = c.old_value > 0 ? Math.round((diff / c.old_value) * 100) : 0;
                 return (
-                  <tr key={c.id} className="hover:bg-[#ffd426]/[0.03]">
-                    <td className="py-3 px-3 text-xs text-[#a39c82] whitespace-nowrap">{formatExactTime(c.created)}</td>
-                    <td className="py-3 px-3 font-bold text-[#f4efdc]">{c.item_name}</td>
-                    <td className="mono-num py-3 px-3 text-[#a39c82]">{c.old_value.toLocaleString()}</td>
-                    <td className={`mono-num py-3 px-3 font-bold ${up ? 'text-[#5fd38a]' : down ? 'text-[#ff6b5e]' : 'text-[#ffd426]'}`}>
+                  <tr key={c.id} className="hover:bg-[#F4D9A0]/[0.03]">
+                    <td className="py-3 px-3 text-xs text-[#BCA88E] whitespace-nowrap">{formatExactTime(c.created)}</td>
+                    <td className="py-3 px-3 font-bold text-[#FAF3E6]">{c.item_name}</td>
+                    <td className="mono-num py-3 px-3 text-[#BCA88E]">{c.old_value.toLocaleString()}</td>
+                    <td className={`mono-num py-3 px-3 font-bold ${up ? 'text-[#5fd38a]' : down ? 'text-[#ff6b5e]' : 'text-[#F4D9A0]'}`}>
                       {c.new_value.toLocaleString()}
                     </td>
-                    <td className={`mono-num py-3 px-3 text-xs font-bold ${up ? 'text-[#5fd38a]' : down ? 'text-[#ff6b5e]' : 'text-[#a39c82]'}`}>
+                    <td className={`mono-num py-3 px-3 text-xs font-bold ${up ? 'text-[#5fd38a]' : down ? 'text-[#ff6b5e]' : 'text-[#BCA88E]'}`}>
                       <span className="inline-flex items-center gap-1">
                         {up && <TrendingUp className="h-3.5 w-3.5" />}
                         {down && <TrendingDown className="h-3.5 w-3.5" />}
                         {diff > 0 ? '+' : ''}{diff.toLocaleString()} ({pct > 0 ? '+' : ''}{pct}%)
                       </span>
                     </td>
-                    <td className="py-3 px-3 text-xs text-[#d9d2ba]">{c.note || '—'}</td>
+                    <td className="py-3 px-3 text-xs text-[#E6D5BC]">{c.note || '—'}</td>
                   </tr>
                 );
               })}

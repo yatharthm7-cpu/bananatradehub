@@ -45,7 +45,7 @@ export function MyTradesPage() {
     return (
       <SpotlightCard className="mx-auto max-w-xl p-8 text-center space-y-4">
         <h1 className="text-2xl font-bold text-white">Sign in to view My Trades</h1>
-        <p className="text-sm text-[#a39c82]">Manage your 9 listing slots, active negotiations, and Discord trade updates.</p>
+        <p className="text-sm text-[#BCA88E]">Manage your 9 listing slots, active negotiations, and Discord trade updates.</p>
         <FlowButton text="Sign in with Discord" onClick={() => void signInWithDiscord()} />
       </SpotlightCard>
     );
@@ -82,18 +82,18 @@ export function MyTradesPage() {
       {/* Profile & 3D Skin Pedestal */}
       <div className="grid gap-6 lg:grid-cols-12">
         <CardTilt3D className="lg:col-span-4 p-6 flex items-center gap-5">
-          <div className="tilt-elevate shrink-0 rounded-2xl border border-[#ffd426]/35 bg-[#08070d] p-3 shadow-[0_12px_35px_rgba(185,104,255,0.25)]">
+          <div className="tilt-elevate shrink-0 rounded-2xl border border-[#F4D9A0]/35 bg-[#08070d] p-3 shadow-[0_12px_35px_rgba(185,104,255,0.25)]">
             <PlayerSkin ign={user.ign} view="body" size={64} className="!bg-transparent !ring-0" />
           </div>
           <div className="min-w-0 space-y-2">
-            <div className="text-xs font-semibold uppercase tracking-wider text-[#a39c82]">Trader profile</div>
+            <div className="text-xs font-semibold uppercase tracking-wider text-[#BCA88E]">Trader profile</div>
             {user.ign ? (
               <div className="text-xl font-extrabold text-white truncate">{user.ign}</div>
             ) : (
               <button
                 type="button"
                 onClick={openIgnModal}
-                className="rounded-full bg-[#ffd166] px-3 py-1 text-xs font-bold text-[#0f0e0a]"
+                className="rounded-full bg-[#ffd166] px-3 py-1 text-xs font-bold text-[#16110c]"
               >
                 Set Minecraft IGN
               </button>
@@ -108,7 +108,7 @@ export function MyTradesPage() {
                 {session.discord?.verified ? 'Discord verified' : 'Awaiting Discord verification'}
               </span>
             </div>
-            <p className="text-[11px] text-[#a39c82]">Discord: @{session.discord?.username || 'linked'}</p>
+            <p className="text-[11px] text-[#BCA88E]">Discord: @{session.discord?.username || 'linked'}</p>
           </div>
         </CardTilt3D>
 
@@ -116,11 +116,11 @@ export function MyTradesPage() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-lg font-bold text-white">9-Slot Listing Inventory</h2>
-              <p className="text-xs text-[#a39c82]">Open, pending review, and reserved trades occupy one slot each.</p>
+              <p className="text-xs text-[#BCA88E]">Open, pending review, and reserved trades occupy one slot each.</p>
             </div>
             <div className="flex items-center gap-3">
               {data && (
-                <span className="mono-num rounded-full border border-white/10 bg-[#090810] px-3 py-1 text-xs font-bold text-[#ffd426]">
+                <span className="mono-num rounded-full border border-white/10 bg-[#090810] px-3 py-1 text-xs font-bold text-[#F4D9A0]">
                   {data.slots.used} / {data.slots.limit} used
                 </span>
               )}
@@ -138,14 +138,14 @@ export function MyTradesPage() {
                   onClick={() => slotListing && slotListing.status === 'open' && navigate(`/listing/${slotListing.id}`)}
                   className={`flex h-16 flex-col items-center justify-center rounded-xl border p-1.5 text-center text-[10px] transition ${
                     slotListing
-                      ? 'cursor-pointer border-[#ffd426]/40 bg-[#ffd426]/12 text-white hover:border-[#ffae00]/60'
+                      ? 'cursor-pointer border-[#F4D9A0]/40 bg-[#F4D9A0]/12 text-white hover:border-[#C8792C]/60'
                       : 'border-dashed border-white/10 bg-white/[0.02] text-[#6e6883]'
                   }`}
                 >
                   {slotListing ? (
                     <>
                       <span className="font-bold truncate w-full">{slotListing.item}</span>
-                      <span className="mt-0.5 uppercase tracking-wider text-[9px] text-[#ffd426]">{slotListing.status}</span>
+                      <span className="mt-0.5 uppercase tracking-wider text-[9px] text-[#F4D9A0]">{slotListing.status}</span>
                     </>
                   ) : (
                     <span>Free</span>
@@ -156,8 +156,8 @@ export function MyTradesPage() {
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4 text-xs">
-            <div className="flex items-center gap-2 text-[#d9d2ba]">
-              <Bell className="h-4 w-4 text-[#ffd426]" />
+            <div className="flex items-center gap-2 text-[#E6D5BC]">
+              <Bell className="h-4 w-4 text-[#F4D9A0]" />
               <span>Discord trade DMs (optional, best-effort):</span>
             </div>
             <button
@@ -167,7 +167,7 @@ export function MyTradesPage() {
               className={`rounded-full px-3.5 py-1.5 font-semibold transition ${
                 session.tradeNotifications
                   ? 'bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/40'
-                  : 'border border-white/15 bg-white/5 text-[#f4efdc]'
+                  : 'border border-white/15 bg-white/5 text-[#FAF3E6]'
               } disabled:opacity-40`}
             >
               {session.notificationsAvailable
@@ -190,8 +190,8 @@ export function MyTradesPage() {
                 onClick={() => setTradeTab(tab)}
                 className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
                   tradeTab === tab
-                    ? 'bg-gradient-to-r from-[#ffd426] to-[#ffae00] text-[#0f0e0a]'
-                    : 'border border-white/12 text-[#d9d2ba] hover:text-white'
+                    ? 'bg-gradient-to-r from-[#F4D9A0] to-[#C8792C] text-[#16110c]'
+                    : 'border border-white/12 text-[#E6D5BC] hover:text-white'
                 }`}
               >
                 {tab === 'active' ? `Active (${activeTrades.length})` : `Completed & Closed (${closedTrades.length})`}
@@ -203,7 +203,7 @@ export function MyTradesPage() {
         {loading ? (
           <div className="h-32 animate-pulse rounded-2xl bg-white/5" />
         ) : visibleTrades.length === 0 ? (
-          <p className="py-8 text-center text-sm text-[#a39c82]">
+          <p className="py-8 text-center text-sm text-[#BCA88E]">
             {tradeTab === 'active' ? 'No active trades right now.' : 'No completed or closed trades yet.'}
           </p>
         ) : (
@@ -213,22 +213,22 @@ export function MyTradesPage() {
               return (
                 <div
                   key={trade.id}
-                  className="flex flex-col justify-between gap-4 rounded-2xl border border-white/10 bg-[#0f0e0a] p-4 sm:flex-row sm:items-center"
+                  className="flex flex-col justify-between gap-4 rounded-2xl border border-white/10 bg-[#16110c] p-4 sm:flex-row sm:items-center"
                 >
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="mono-num text-xs font-bold text-[#ffd426]">Trade #{trade.id}</span>
+                      <span className="mono-num text-xs font-bold text-[#F4D9A0]">Trade #{trade.id}</span>
                       <span className="text-sm font-bold text-white">{trade.quantity} × {trade.item}</span>
                       <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase text-[#e6e0f5]">
                         {trade.dispute_status === 'open' ? 'Disputed' : trade.status}
                       </span>
                       {myTurn && (
-                        <span className="rounded-full bg-[#ffae00]/20 px-2.5 py-0.5 text-[11px] font-bold text-[#ff9ad0]">
+                        <span className="rounded-full bg-[#C8792C]/20 px-2.5 py-0.5 text-[11px] font-bold text-[#ff9ad0]">
                           Your turn
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-[#d9d2ba]">
+                    <p className="text-xs text-[#E6D5BC]">
                       Offer: <span className="text-white">{trade.current_offer}</span> · Seller: {trade.seller} · Buyer: {trade.buyer} · {formatRelativeTime(trade.created)}
                     </p>
                   </div>
@@ -253,10 +253,10 @@ export function MyTradesPage() {
           <h2 className="text-lg font-bold text-white">Your listing submissions</h2>
           <div className="space-y-2.5">
             {data.listings.map(l => (
-              <div key={l.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#0f0e0a] px-4 py-3 text-xs">
+              <div key={l.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#16110c] px-4 py-3 text-xs">
                 <div>
                   <span className="font-bold text-white">{l.quantity} × {l.item}</span>
-                  <span className="ml-2 rounded-full bg-white/10 px-2 py-0.5 uppercase text-[10px] text-[#f4efdc]">{l.status}</span>
+                  <span className="ml-2 rounded-full bg-white/10 px-2 py-0.5 uppercase text-[10px] text-[#FAF3E6]">{l.status}</span>
                   {l.review_note && <p className="mt-1 text-rose-300">Review note: {l.review_note}</p>}
                 </div>
                 <div className="flex items-center gap-2">

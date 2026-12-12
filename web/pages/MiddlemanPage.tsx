@@ -93,22 +93,22 @@ export function MiddlemanPage() {
   return (
     <div className="space-y-8">
       <div>
-        <TextBlockAnimation blockColor="#ffd426" className="text-3xl font-black text-[#f4efdc]">
+        <TextBlockAnimation blockColor="#F4D9A0" className="text-3xl font-black text-[#FAF3E6]">
           Request a Middleman
         </TextBlockAnimation>
-        <p className="mt-1 text-sm text-[#a39c82]">
-          Both players hand items to a verified BananaSMP staff middleman in-game. Once both sides confirm, items are released. Standard fee: <strong className="text-[#ffd426]">5%</strong>.
+        <p className="mt-1 text-sm text-[#BCA88E]">
+          Both players hand items to a verified BananaSMP staff middleman in-game. Once both sides confirm, items are released. Standard fee: <strong className="text-[#F4D9A0]">5%</strong>.
         </p>
       </div>
 
       {/* Official Staff Middlemen Roster */}
       <SpotlightCard className="p-5 space-y-3">
-        <div className="flex items-center gap-2 text-sm font-bold text-[#ffd426]">
+        <div className="flex items-center gap-2 text-sm font-bold text-[#F4D9A0]">
           <ShieldCheck className="h-4 w-4" />
           <span>Official Verified Staff Middlemen</span>
         </div>
         {roster.length === 0 ? (
-          <p className="text-xs text-[#a39c82]">
+          <p className="text-xs text-[#BCA88E]">
             Authorized BananaSMP staff accounts appear here once they sign in via Discord. Never trust unverified players claiming to be staff middlemen.
           </p>
         ) : (
@@ -117,11 +117,11 @@ export function MiddlemanPage() {
               <Link
                 key={staff.id}
                 to={staff.ign ? `/player/${encodeURIComponent(staff.ign)}` : '/middleman'}
-                className="flex items-center gap-3 rounded-xl border border-[#ffd426]/20 bg-[#0f0e0a] p-3 hover:border-[#ffd426]"
+                className="flex items-center gap-3 rounded-xl border border-[#F4D9A0]/20 bg-[#16110c] p-3 hover:border-[#F4D9A0]"
               >
                 <PlayerSkin ign={staff.ign} view="avatar" size={32} />
                 <div className="min-w-0">
-                  <div className="truncate text-xs font-bold text-[#f4efdc]">{staff.ign || `@${staff.username}`}</div>
+                  <div className="truncate text-xs font-bold text-[#FAF3E6]">{staff.ign || `@${staff.username}`}</div>
                   <div className="text-[11px] text-[#5fd38a]">{staff.completedDeals} deals completed</div>
                 </div>
               </Link>
@@ -139,9 +139,9 @@ export function MiddlemanPage() {
         ].map(c => (
           <CardTilt3D key={c.step} className="p-5">
             <div className="tilt-elevate space-y-1.5">
-              <div className="mono-num text-2xl font-black text-[#ffd426]">{c.step}</div>
-              <div className="text-sm font-bold text-[#f4efdc]">{c.title}</div>
-              <p className="text-xs text-[#a39c82]">{c.body}</p>
+              <div className="mono-num text-2xl font-black text-[#F4D9A0]">{c.step}</div>
+              <div className="text-sm font-bold text-[#FAF3E6]">{c.title}</div>
+              <p className="text-xs text-[#BCA88E]">{c.body}</p>
             </div>
           </CardTilt3D>
         ))}
@@ -149,28 +149,28 @@ export function MiddlemanPage() {
 
       <div className="grid gap-6 lg:grid-cols-12">
         <SpotlightCard className="lg:col-span-6 p-6 space-y-4">
-          <div className="flex items-center gap-2 text-base font-bold text-[#f4efdc]">
-            <Scale className="h-5 w-5 text-[#ffd426]" />
+          <div className="flex items-center gap-2 text-base font-bold text-[#FAF3E6]">
+            <Scale className="h-5 w-5 text-[#F4D9A0]" />
             <span>New Middleman Request</span>
           </div>
 
           {!session?.user ? (
-            <div className="space-y-3 rounded-2xl border border-[#ffd426]/20 bg-[#0f0e0a] p-5 text-center">
-              <p className="text-xs text-[#a39c82]">Sign in with Discord so staff can verify your account and notify you.</p>
+            <div className="space-y-3 rounded-2xl border border-[#F4D9A0]/20 bg-[#16110c] p-5 text-center">
+              <p className="text-xs text-[#BCA88E]">Sign in with Discord so staff can verify your account and notify you.</p>
               <FlowButton text="Sign in with Discord" onClick={() => void signInWithDiscord()} />
             </div>
           ) : !session.user.ign ? (
-            <div className="space-y-3 rounded-2xl border border-[#ffd426]/20 bg-[#0f0e0a] p-5 text-center">
-              <p className="text-xs text-[#a39c82]">Set your Minecraft Java IGN before submitting a middleman request.</p>
+            <div className="space-y-3 rounded-2xl border border-[#F4D9A0]/20 bg-[#16110c] p-5 text-center">
+              <p className="text-xs text-[#BCA88E]">Set your Minecraft Java IGN before submitting a middleman request.</p>
               <FlowButton text="Set Minecraft IGN" onClick={openIgnModal} />
             </div>
           ) : (
             <form onSubmit={submitRequest} className="space-y-3.5">
-              <div className="rounded-xl border border-[#ffd426]/15 bg-[#0f0e0a] px-3.5 py-2 text-xs text-[#a39c82]">
-                Your Minecraft IGN: <strong className="text-[#ffd426]">{session.user.ign}</strong>
+              <div className="rounded-xl border border-[#F4D9A0]/15 bg-[#16110c] px-3.5 py-2 text-xs text-[#BCA88E]">
+                Your Minecraft IGN: <strong className="text-[#F4D9A0]">{session.user.ign}</strong>
               </div>
 
-              <label className="block text-xs font-medium text-[#d9d2ba]">
+              <label className="block text-xs font-medium text-[#E6D5BC]">
                 Other player&apos;s Minecraft IGN
                 <input
                   type="text"
@@ -181,11 +181,11 @@ export function MiddlemanPage() {
                   value={counterpartIgn}
                   onChange={e => setCounterpartIgn(e.target.value)}
                   placeholder="e.g. Steve_PvP"
-                  className="mt-1 w-full rounded-xl border border-[#ffd426]/20 bg-[#0f0e0a] px-3 py-2 text-sm text-[#f4efdc]"
+                  className="mt-1 w-full rounded-xl border border-[#F4D9A0]/20 bg-[#16110c] px-3 py-2 text-sm text-[#FAF3E6]"
                 />
               </label>
 
-              <label className="block text-xs font-medium text-[#d9d2ba]">
+              <label className="block text-xs font-medium text-[#E6D5BC]">
                 Items being traded
                 <textarea
                   required
@@ -195,12 +195,12 @@ export function MiddlemanPage() {
                   value={itemsSummary}
                   onChange={e => setItemsSummary(e.target.value)}
                   placeholder="e.g. 1x Elytra + 2x Crate Key for Dragon Egg"
-                  className="mt-1 w-full rounded-xl border border-[#ffd426]/20 bg-[#0f0e0a] px-3 py-2 text-sm text-[#f4efdc]"
+                  className="mt-1 w-full rounded-xl border border-[#F4D9A0]/20 bg-[#16110c] px-3 py-2 text-sm text-[#FAF3E6]"
                 />
               </label>
 
               <div className="grid gap-3 sm:grid-cols-2">
-                <label className="block text-xs font-medium text-[#d9d2ba]">
+                <label className="block text-xs font-medium text-[#E6D5BC]">
                   Estimated coin value (optional)
                   <input
                     type="number"
@@ -209,16 +209,16 @@ export function MiddlemanPage() {
                     value={estimatedValue}
                     onChange={e => setEstimatedValue(e.target.value)}
                     placeholder="e.g. 9000"
-                    className="mono-num mt-1 w-full rounded-xl border border-[#ffd426]/20 bg-[#0f0e0a] px-3 py-2 text-sm text-[#f4efdc]"
+                    className="mono-num mt-1 w-full rounded-xl border border-[#F4D9A0]/20 bg-[#16110c] px-3 py-2 text-sm text-[#FAF3E6]"
                   />
                 </label>
 
-                <label className="block text-xs font-medium text-[#d9d2ba]">
+                <label className="block text-xs font-medium text-[#E6D5BC]">
                   5% Middleman fee payer
                   <select
                     value={feePayer}
                     onChange={e => setFeePayer(e.target.value as 'split' | 'requester' | 'counterpart')}
-                    className="mt-1 w-full rounded-xl border border-[#ffd426]/20 bg-[#0f0e0a] px-3 py-2 text-sm text-[#f4efdc]"
+                    className="mt-1 w-full rounded-xl border border-[#F4D9A0]/20 bg-[#16110c] px-3 py-2 text-sm text-[#FAF3E6]"
                   >
                     <option value="split">Pay fee: both split (2.5% each)</option>
                     <option value="requester">Pay fee: I pay (5%)</option>
@@ -228,13 +228,13 @@ export function MiddlemanPage() {
               </div>
 
               {estNum > 0 && (
-                <div className="rounded-xl border border-[#ffd426]/20 bg-[#ffd426]/10 px-3.5 py-2 text-xs text-[#ffd426]">
+                <div className="rounded-xl border border-[#F4D9A0]/20 bg-[#F4D9A0]/10 px-3.5 py-2 text-xs text-[#F4D9A0]">
                   Estimated 5% fee: <strong className="mono-num">{estFee.toLocaleString()} coins</strong>
                   {feePayer === 'split' ? ` (~${Math.round(estFee / 2).toLocaleString()} each)` : ''}
                 </div>
               )}
 
-              <label className="block text-xs font-medium text-[#d9d2ba]">
+              <label className="block text-xs font-medium text-[#E6D5BC]">
                 Notes / preferred meeting time (optional)
                 <input
                   type="text"
@@ -242,7 +242,7 @@ export function MiddlemanPage() {
                   value={notes}
                   onChange={e => setNotes(e.target.value)}
                   placeholder="Optional realm warp or availability"
-                  className="mt-1 w-full rounded-xl border border-[#ffd426]/20 bg-[#0f0e0a] px-3 py-2 text-sm text-[#f4efdc]"
+                  className="mt-1 w-full rounded-xl border border-[#F4D9A0]/20 bg-[#16110c] px-3 py-2 text-sm text-[#FAF3E6]"
                 />
               </label>
 
@@ -254,42 +254,42 @@ export function MiddlemanPage() {
         </SpotlightCard>
 
         <SpotlightCard className="lg:col-span-6 p-6 space-y-4">
-          <div className="flex items-center gap-2 text-base font-bold text-[#f4efdc]">
+          <div className="flex items-center gap-2 text-base font-bold text-[#FAF3E6]">
             <ShieldCheck className="h-5 w-5 text-[#5fd38a]" />
             <span>Your Middleman Requests</span>
           </div>
 
           {!session?.user ? (
-            <p className="text-xs text-[#a39c82]">Sign in to track your submitted or received middleman requests.</p>
+            <p className="text-xs text-[#BCA88E]">Sign in to track your submitted or received middleman requests.</p>
           ) : loading ? (
             <div className="h-32 animate-pulse rounded-2xl bg-white/5" />
           ) : requests.length === 0 ? (
-            <p className="text-xs text-[#a39c82]">No middleman requests yet.</p>
+            <p className="text-xs text-[#BCA88E]">No middleman requests yet.</p>
           ) : (
             <div className="space-y-3 max-h-[460px] overflow-y-auto pr-1">
               {requests.map(r => (
-                <div key={r.id} className="rounded-2xl border border-[#ffd426]/15 bg-[#0f0e0a] p-4 text-xs space-y-2">
+                <div key={r.id} className="rounded-2xl border border-[#F4D9A0]/15 bg-[#16110c] p-4 text-xs space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="mono-num font-bold text-[#ffd426]">Request #{r.id}</span>
+                    <span className="mono-num font-bold text-[#F4D9A0]">Request #{r.id}</span>
                     <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-bold uppercase text-[10px] ${
                       r.status === 'completed'
                         ? 'bg-[#5fd38a]/20 text-[#5fd38a]'
                         : r.status === 'cancelled'
                           ? 'bg-[#ff6b5e]/20 text-[#ff6b5e]'
                           : r.status === 'claimed'
-                            ? 'bg-[#ffd426]/20 text-[#ffd426]'
-                            : 'bg-white/10 text-[#f4efdc]'
+                            ? 'bg-[#F4D9A0]/20 text-[#F4D9A0]'
+                            : 'bg-white/10 text-[#FAF3E6]'
                     }`}>
                       {r.status === 'completed' && <CheckCircle2 className="h-3 w-3" />}
                       {r.status === 'cancelled' && <XCircle className="h-3 w-3" />}
                       {r.status}
                     </span>
                   </div>
-                  <div className="font-semibold text-[#f4efdc]">
+                  <div className="font-semibold text-[#FAF3E6]">
                     {r.requester_ign} ↔ {r.counterpart_ign}
                   </div>
-                  <p className="text-[#d9d2ba]">{r.items_summary}</p>
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-[#a39c82]">
+                  <p className="text-[#E6D5BC]">{r.items_summary}</p>
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[#BCA88E]">
                     <span>
                       Fee: {r.fee_payer}
                       {r.estimated_value > 0 ? ` · Est: ${r.estimated_value.toLocaleString()} coins` : ''}
@@ -302,7 +302,7 @@ export function MiddlemanPage() {
                     <button
                       type="button"
                       onClick={() => navigate(`/middleman/${r.id}`)}
-                      className="inline-flex items-center gap-1 rounded-lg bg-[#ffd426] px-3 py-1 font-bold text-[#1a1400]"
+                      className="inline-flex items-center gap-1 rounded-lg bg-[#F4D9A0] px-3 py-1 font-bold text-[#1a120b]"
                     >
                       <ExternalLink className="h-3 w-3" /> Open Room
                     </button>
