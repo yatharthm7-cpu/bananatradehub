@@ -1,16 +1,26 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { CheckCircle2, Scale, ShieldCheck, XCircle } from 'lucide-react';
+import { CheckCircle2, ExternalLink, Scale, ShieldCheck, XCircle } from 'lucide-react';
 import { apiGet, apiPost, formatRelativeTime } from '../api';
 import { useSession } from '../context/SessionContext';
+import { Link, navigate } from '../router';
 import type { MiddlemanRequest } from '../types';
 import { CardTilt3D } from '../components/three/CardTilt3D';
 import { FlowButton } from '../components/ui/FlowButton';
+import { PlayerSkin } from '../components/ui/PlayerSkin';
 import { SpotlightCard } from '../components/ui/SpotlightCard';
 import { TextBlockAnimation } from '../components/ui/TextBlockAnimation';
+
+interface StaffRosterEntry {
+  id: number;
+  ign: string;
+  username: string;
+  completedDeals: number;
+}
 
 export function MiddlemanPage() {
   const { session, signInWithDiscord, openIgnModal, notify } = useSession();
   const [requests, setRequests] = useState<MiddlemanRequest[]>([]);
+  const [roster, setRoster] = useState<StaffRosterEntry[]>([]);
   const [loading, setLoading] = useState(false);
 
   const params = new URLSearchParams(window.location.search);
@@ -33,6 +43,10 @@ export function MiddlemanPage() {
       setLoading(false);
     }
   }, [session?.user?.id]);
+
+  useEffect(() => {
+    apiGet<StaffRosterEntry[]>('/middleman/roster').then(setRoster).catch(() => {});
+  }, []);
 
   useEffect(() => {
     void loadRequests();
@@ -86,6 +100,35 @@ export function MiddlemanPage() {
           Both players hand items to a verified BananaSMP staff middleman in-game. Once both sides confirm, items are released. Standard fee: <strong className="text-[#ffd426]">5%</strong>.
         </p>
       </div>
+
+      {/* Official Staff Middlemen Roster */}
+      <SpotlightCard className="p-5 space-y-3">
+        <div className="flex items-center gap-2 text-sm font-bold text-[#ffd426]">
+          <ShieldCheck className="h-4 w-4" />
+          <span>Official Verified Staff Middlemen</span>
+        </div>
+        {roster.length === 0 ? (
+          <p className="text-xs text-[#a39c82]">
+            Authorized BananaSMP staff accounts appear here once they sign in via Discord. Never trust unverified players claiming to be staff middlemen.
+          </p>
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {roster.map(staff => (
+              <Link
+                key={staff.id}
+                to={staff.ign ? `/player/${encodeURIComponent(staff.ign)}` : '/middleman'}
+                className="flex items-center gap-3 rounded-xl border border-[#ffd426]/20 bg-[#0f0e0a] p-3 hover:border-[#ffd426]"
+              >
+                <PlayerSkin ign={staff.ign} view="avatar" size={32} />
+                <div className="min-w-0">
+                  <div className="truncate text-xs font-bold text-[#f4efdc]">{staff.ign || `@${staff.username}`}</div>
+                  <div className="text-[11px] text-[#5fd38a]">{staff.completedDeals} deals completed</div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
+      </SpotlightCard>
 
       {/* 3-Step Visual Guide */}
       <div className="grid gap-4 sm:grid-cols-3">
@@ -255,15 +298,24 @@ export function MiddlemanPage() {
                     <span>{formatRelativeTime(r.created)}</span>
                   </div>
                   {r.resolution_note && <p className="text-[#5fd38a]">Staff note: {r.resolution_note}</p>}
-                  {r.status === 'pending' && r.requester_id === session.user?.id && (
+                  <div className="flex flex-wrap gap-2 pt-1">
                     <button
                       type="button"
-                      onClick={() => void cancelRequest(r.id)}
-                      className="rounded-lg border border-[#ff6b5e]/40 px-3 py-1 font-semibold text-[#ff6b5e] hover:bg-[#ff6b5e]/10"
+                      onClick={() => navigate(`/middleman/${r.id}`)}
+                      className="inline-flex items-center gap-1 rounded-lg bg-[#ffd426] px-3 py-1 font-bold text-[#1a1400]"
                     >
-                      Cancel request
+                      <ExternalLink className="h-3 w-3" /> Open Room
                     </button>
-                  )}
+                    {r.status === 'pending' && r.requester_id === session.user?.id && (
+                      <button
+                        type="button"
+                        onClick={() => void cancelRequest(r.id)}
+                        className="rounded-lg border border-[#ff6b5e]/40 px-3 py-1 font-semibold text-[#ff6b5e] hover:bg-[#ff6b5e]/10"
+                      >
+                        Cancel request
+                      </button>
+                    )}
+                  </div>
                 </div>
               ))}
             </div>

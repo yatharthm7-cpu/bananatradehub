@@ -1,7 +1,7 @@
 import React from 'react';
 import { Sparkles } from 'lucide-react';
 import { parseDetails } from '../api';
-import { navigate } from '../router';
+import { Link, navigate } from '../router';
 import type { Listing } from '../types';
 import { CardTilt3D } from './three/CardTilt3D';
 import { FlowButton } from './ui/FlowButton';
@@ -74,10 +74,10 @@ export function ListingCard({ listing }: { listing: Listing }) {
       </div>
 
       <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#ffd426]/10 pt-3">
-        <div className="flex items-center gap-2 min-w-0">
+        <Link to={`/player/${encodeURIComponent(listing.seller)}`} className="flex items-center gap-2 min-w-0 hover:text-[#ffd426]">
           <PlayerSkin ign={listing.seller} view="avatar" size={26} />
-          <span className="truncate text-xs font-medium text-[#f4efdc]">{listing.seller}</span>
-        </div>
+          <span className="truncate text-xs font-medium text-[#f4efdc] hover:text-[#ffd426]">{listing.seller}</span>
+        </Link>
         <FlowButton
           text="Trade"
           variant="secondary"

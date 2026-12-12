@@ -28,6 +28,9 @@ test('skins use a resolved Java UUID, deduplicate lookups and cache normalized i
   await skins.image('NOTCH', 'avatar');
   assert.equal(calls.length, 3);
   assert.match(calls[2], /\/avatars\//);
+  await skins.image('notch', 'skin');
+  assert.equal(calls.length, 4);
+  assert.match(calls[3], /\/skins\//);
 });
 
 test('invalid names, absent profiles and upstream failures never produce a claimed premium skin', async () => {

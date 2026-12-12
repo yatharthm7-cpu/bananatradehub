@@ -129,4 +129,59 @@ for (const driver of ['SQLite', 'Turso']) {
     const finalStats = await h.request('/hub-stats');
     assert.equal(finalStats.completedMiddleman, 1);
   });
+
+  test(`${driver}: watchlist alerts, player profiles, and live middleman rooms enforce permissions`, async t => {
+    const h = await setup(t, driver);
+
+    // 1. Value detail & watchlist alert on price drop
+    const { items } = await h.request('/values');
+    const elytra = items.find(i => i.name === 'Elytra');
+    assert.ok(elytra.history.length >= 2);
+
+    await h.request(`/values/${elytra.id}/watch`, 'buyer', { targetValue: 4000 });
+    const detail = await h.request(`/values/${elytra.id}`, 'buyer');
+    assert.equal(detail.watch.target_value, 4000);
+
+    // Update above target does not notify; update at/below target notifies buyer
+    await h.request('/admin/values', 'admin', {
+      id: elytra.id, name: 'Elytra', category: 'Rare', value: 4200, demand: 'High', note: 'Minor dip',
+    });
+    assert.equal((await h.request('/notifications', 'buyer')).unreadCount, 0);
+
+    await h.request('/admin/values', 'admin', {
+      id: elytra.id, name: 'Elytra', category: 'Rare', value: 3900, demand: 'High', note: 'Target reached',
+    });
+    const buyerNotifs = await h.request('/notifications', 'buyer');
+    assert.equal(buyerNotifs.unreadCount, 1);
+    assert.equal(buyerNotifs.items[0].href, `/values/${elytra.id}`);
+
+    // 2. Live Middleman Room: confirm, claim, hold, chat, complete, and roster
+    const { id: mmId } = await h.request('/middleman', 'seller', {
+      counterpartIgn: 'buyerIGN', itemsSummary: 'Elytra for Beacon', estimatedValue: 4000, feePayer: 'split',
+    }, 201);
+    await h.request(`/middleman/${mmId}`, 'outsider', undefined, 404);
+    await h.request(`/middleman/${mmId}/confirm`, 'outsider', {}, 403);
+    await h.request(`/middleman/${mmId}/confirm`, 'buyer', {});
+    await h.request(`/middleman/${mmId}/claim`, 'admin', {});
+    await h.request(`/middleman/${mmId}/hold`, 'admin', {});
+    await h.request(`/middleman/${mmId}/message`, 'buyer', { body: 'At /warp spawn now' });
+    await h.request(`/middleman/${mmId}/message`, 'outsider', { body: 'Sneaking in' }, 404);
+    const room = await h.request(`/middleman/${mmId}`, 'seller');
+    assert.equal(room.request.counterpart_confirmed, 1);
+    assert.equal(room.request.items_held, 1);
+    assert.equal(room.messages.length, 1);
+    await h.request(`/middleman/${mmId}/complete`, 'admin', {});
+
+    const roster = await h.request('/middleman/roster');
+    assert.equal(roster.length, 1);
+    assert.equal(roster[0].completedDeals, 1);
+
+    // 3. Player profile counts
+    const buyerProfile = await h.request('/players/buyerIGN');
+    assert.equal(buyerProfile.registered, true);
+    assert.equal(buyerProfile.completedMiddleman, 1);
+    const unknownProfile = await h.request('/players/NotRegistered99');
+    assert.equal(unknownProfile.registered, false);
+    assert.equal(unknownProfile.completedTrades, 0);
+  });
 }

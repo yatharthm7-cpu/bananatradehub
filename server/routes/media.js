@@ -6,7 +6,7 @@ const isParticipant = (user, trade) => user && trade && (user.role === 'admin' |
 
 module.exports = [
   {
-    method: 'GET', path: /^\/api\/minecraft\/([a-zA-Z0-9_]{3,16})\/(avatar|body)$/, session: false,
+    method: 'GET', path: /^\/api\/minecraft\/([a-zA-Z0-9_]{3,16})\/(avatar|body|skin)$/, session: false,
     async handle(ctx, [, ign, view]) {
       const image = await ctx.app.minecraftSkins.image(ign, view);
       ctx.res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=1200', 'X-Content-Type-Options': 'nosniff' });

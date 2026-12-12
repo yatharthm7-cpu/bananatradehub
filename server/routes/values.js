@@ -1,7 +1,8 @@
-// BoxPvP item value list, value change history, hub stats, and admin CRUD.
+// BoxPvP item value list, value change history, watchlist alerts, and admin CRUD.
 const { fail, field } = require('../http');
 const { transaction } = require('../db');
 const { ensureDefaultValues } = require('../seed-values');
+const { publicListings } = require('../services');
 
 const CATEGORIES = new Set(['Rare', 'P2W', 'Gear', 'Keys', 'Books', 'PvP', 'Utility']);
 const DEMANDS = new Set(['High', 'Mid', 'Low']);
@@ -29,13 +30,77 @@ module.exports = [
     },
   },
   {
-    method: 'GET', path: '/api/values', session: false,
+    method: 'GET', path: '/api/values',
     async handle(ctx) {
       const { db } = ctx.app;
       await ensureDefaultValues(db);
       const items = await db.prepare('SELECT * FROM value_items ORDER BY value DESC, name ASC').all();
       const recentChanges = await db.prepare('SELECT * FROM value_changes ORDER BY id DESC LIMIT 50').all();
-      ctx.json({ items, recentChanges });
+      const allChanges = await db.prepare('SELECT item_id, old_value, new_value FROM value_changes ORDER BY id ASC').all();
+      const historyMap = new Map();
+      for (const ch of allChanges) {
+        if (!ch.item_id) continue;
+        const arr = historyMap.get(ch.item_id) || [];
+        if (arr.length === 0) arr.push(ch.old_value);
+        arr.push(ch.new_value);
+        historyMap.set(ch.item_id, arr);
+      }
+      const enriched = items.map(item => {
+        const pts = historyMap.get(item.id) || [item.value];
+        if (pts[pts.length - 1] !== item.value) pts.push(item.value);
+        return { ...item, history: pts.slice(-8) };
+      });
+      const watchedIds = ctx.user
+        ? (await db.prepare('SELECT item_id FROM value_watchlist WHERE user_id=?').all(ctx.user.id)).map(r => r.item_id)
+        : [];
+      ctx.json({ items: enriched, recentChanges, watchedIds });
+    },
+  },
+  {
+    method: 'GET', path: /^\/api\/values\/(\d+)$/,
+    async handle(ctx, [, rawId]) {
+      const { db } = ctx.app;
+      await ensureDefaultValues(db);
+      const id = Number(rawId);
+      const item = await db.prepare('SELECT * FROM value_items WHERE id=?').get(id);
+      if (!item) fail(404, 'Value item not found.');
+      const history = await db.prepare('SELECT * FROM value_changes WHERE item_id=? ORDER BY id ASC').all(id);
+      const needle = `%${item.name.toLowerCase()}%`;
+      const openListings = await db.prepare(
+        publicListings + ' AND (lower(l.item) LIKE ? OR lower(l.wants) LIKE ?) ORDER BY l.id DESC LIMIT 12',
+      ).all(needle, needle);
+      const watch = ctx.user
+        ? (await db.prepare('SELECT target_value FROM value_watchlist WHERE user_id=? AND item_id=?').get(ctx.user.id, id)) || null
+        : null;
+      ctx.json({ item, history, openListings, watch });
+    },
+  },
+  {
+    method: 'POST', path: /^\/api\/values\/(\d+)\/watch$/, auth: 'user', ignRequired: false,
+    async handle(ctx, [, rawId]) {
+      const { db } = ctx.app;
+      const { body, user } = ctx;
+      await ensureDefaultValues(db);
+      const id = Number(rawId);
+      const item = await db.prepare('SELECT id FROM value_items WHERE id=?').get(id);
+      if (!item) fail(404, 'Value item not found.');
+
+      if (body.watched === false) {
+        await db.prepare('DELETE FROM value_watchlist WHERE user_id=? AND item_id=?').run(user.id, id);
+        return ctx.json({ ok: true, watched: false });
+      }
+      let targetValue = null;
+      if (body.targetValue !== undefined && body.targetValue !== null && body.targetValue !== '') {
+        targetValue = Number(body.targetValue);
+        if (!Number.isInteger(targetValue) || targetValue < 1 || targetValue > 100_000_000) {
+          fail(400, 'Target value must be between 1 and 100,000,000 coins.');
+        }
+      }
+      await db.prepare(
+        `INSERT INTO value_watchlist(user_id,item_id,target_value) VALUES(?,?,?)
+         ON CONFLICT(user_id,item_id) DO UPDATE SET target_value=excluded.target_value`,
+      ).run(user.id, id, targetValue);
+      ctx.json({ ok: true, watched: true, targetValue });
     },
   },
   {
@@ -50,7 +115,7 @@ module.exports = [
   {
     method: 'POST', path: '/api/admin/values', auth: 'admin', ignRequired: false,
     async handle(ctx) {
-      const { db, audit } = ctx.app;
+      const { db, audit, pushNotification, triggerQueues } = ctx.app;
       const { body, user } = ctx;
       await ensureDefaultValues(db);
 
@@ -62,6 +127,7 @@ module.exports = [
       const note = field(body.note ?? '', 'Update note', 0, 240);
 
       let savedId;
+      let notifyWatchers = false;
       await transaction(db, async () => {
         const id = body.id ? Number(body.id) : null;
         if (id) {
@@ -75,8 +141,24 @@ module.exports = [
             fail(409, 'An item with that name already exists.');
           }
           if (value !== existing.value) {
-            await db.prepare('INSERT INTO value_changes(item_id,item_name,old_value,new_value,note,actor) VALUES(?,?,?,?,?,?)')
+            const changeRes = await db.prepare('INSERT INTO value_changes(item_id,item_name,old_value,new_value,note,actor) VALUES(?,?,?,?,?,?)')
               .run(id, name, existing.value, value, note || 'Staff value update', user.id);
+            const watchers = await db.prepare(
+              `SELECT w.user_id FROM value_watchlist w JOIN users u ON u.id=w.user_id
+               WHERE w.item_id=? AND u.suspended=0 AND (w.target_value IS NULL OR ? <= w.target_value)`,
+            ).all(id, value);
+            for (const watcher of watchers) {
+              await pushNotification({
+                userId: watcher.user_id,
+                eventKey: `watch:${id}:${changeRes.lastInsertRowid}:u:${watcher.user_id}`,
+                kind: 'value_alert',
+                title: `${name} value updated`,
+                body: `${name} moved from ${existing.value.toLocaleString()} to ${value.toLocaleString()} coins.`,
+                href: `/values/${id}`,
+                dmMessage: `Watchlist alert: ${name} is now ${value.toLocaleString()} coins (was ${existing.value.toLocaleString()}).`,
+              });
+            }
+            notifyWatchers = watchers.length > 0;
           }
           await audit(user, `Value updated: ${name} (${existing.value} -> ${value})`, id);
           savedId = id;
@@ -95,6 +177,7 @@ module.exports = [
         }
       });
 
+      if (notifyWatchers) triggerQueues();
       ctx.json({ ok: true, id: savedId });
     },
   },

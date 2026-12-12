@@ -1,10 +1,34 @@
-// BoxPvP Middleman request creation, listing, and staff claim/completion.
+// BoxPvP Middleman roster, request creation, live room state, staff progression, and private coordination chat.
 const { fail, field } = require('../http');
 const { transaction } = require('../db');
 
 const FEE_PAYERS = new Set(['split', 'requester', 'counterpart']);
 
+function canAccessRequest(user, reqRow) {
+  if (!user || !reqRow) return false;
+  if (user.role === 'admin') return true;
+  if (reqRow.requester_id === user.id) return true;
+  return Boolean(user.ign && reqRow.counterpart_ign.toLowerCase() === user.ign.toLowerCase());
+}
+
 module.exports = [
+  {
+    method: 'GET', path: '/api/middleman/roster', session: false,
+    async handle(ctx) {
+      const { db, adminIds } = ctx.app;
+      const ids = Array.from(adminIds);
+      if (!ids.length) return ctx.json([]);
+      const placeholders = ids.map(() => '?').join(',');
+      const staff = await db.prepare(
+        `SELECT u.id, u.ign, l.username,
+                (SELECT count(*) FROM middleman_requests m WHERE m.assigned_admin=u.id AND m.status='completed') AS completedDeals
+         FROM users u JOIN discord_links l ON l.user_id=u.id
+         WHERE u.suspended=0 AND l.discord_id IN (${placeholders})
+         ORDER BY completedDeals DESC, u.id ASC`,
+      ).all(...ids);
+      ctx.json(staff);
+    },
+  },
   {
     method: 'GET', path: '/api/middleman', auth: 'user', ignRequired: false,
     async handle(ctx) {
@@ -18,6 +42,31 @@ module.exports = [
          ORDER BY m.id DESC LIMIT 50`,
       ).all(user.id, user.ign || '', user.ign || '');
       ctx.json(rows);
+    },
+  },
+  {
+    method: 'GET', path: /^\/api\/middleman\/(\d+)$/, auth: 'user', ignRequired: false,
+    async handle(ctx, [, rawId]) {
+      const { db } = ctx.app;
+      const { user, url } = ctx;
+      const id = Number(rawId);
+      const reqRow = await db.prepare(
+        `SELECT m.*, a.ign AS admin_ign FROM middleman_requests m
+         LEFT JOIN users a ON a.id=m.assigned_admin WHERE m.id=?`,
+      ).get(id);
+      if (!canAccessRequest(user, reqRow)) fail(404, 'Middleman request not found.');
+
+      if (url.searchParams.get('meta') === '1') {
+        const lastMsg = (await db.prepare('SELECT MAX(id) AS id FROM middleman_messages WHERE request_id=?').get(id))?.id || 0;
+        const stateKey = [reqRow.status, reqRow.counterpart_confirmed, reqRow.items_held, reqRow.assigned_admin || 0, reqRow.updated, lastMsg].join(':');
+        return ctx.json({ stateKey, status: reqRow.status, lastMessageId: lastMsg });
+      }
+
+      const messages = await db.prepare(
+        `SELECT msg.*, u.ign AS author_ign FROM middleman_messages msg
+         JOIN users u ON u.id=msg.author_id WHERE msg.request_id=? ORDER BY msg.id ASC`,
+      ).all(id);
+      ctx.json({ request: reqRow, messages });
     },
   },
   {
@@ -65,7 +114,7 @@ module.exports = [
           kind: 'middleman_requested',
           title: 'Middleman request submitted',
           body: `Request #${id} with ${counterpartIgn} (${itemsSummary}) is awaiting staff.`,
-          href: '/middleman',
+          href: `/middleman/${id}`,
         });
 
         const counterpart = await db.prepare('SELECT id FROM users WHERE lower(ign)=lower(?) AND suspended=0').get(counterpartIgn);
@@ -76,7 +125,7 @@ module.exports = [
             kind: 'middleman_requested',
             title: 'Middleman request includes you',
             body: `${user.ign} requested a staff middleman for: ${itemsSummary}.`,
-            href: '/middleman',
+            href: `/middleman/${id}`,
             tradeId,
             dmMessage: `${user.ign} opened Middleman Request #${id} with you (${itemsSummary}).`,
           });
@@ -88,17 +137,71 @@ module.exports = [
     },
   },
   {
-    method: 'POST', path: /^\/api\/middleman\/(\d+)\/(cancel|claim|complete)$/, auth: 'user', ignRequired: false,
+    method: 'POST', path: /^\/api\/middleman\/(\d+)\/message$/, auth: 'user', ignRequired: false,
+    async handle(ctx, [, rawId]) {
+      const { db, rateLimit, pushNotification, triggerQueues } = ctx.app;
+      const { body, user } = ctx;
+      const id = Number(rawId);
+      await rateLimit(`mmmsg:${user.id}`, 25, 60);
+      const message = field(body.body, 'Message', 1, 600);
+
+      await transaction(db, async () => {
+        const reqRow = await db.prepare('SELECT * FROM middleman_requests WHERE id=?').get(id);
+        if (!canAccessRequest(user, reqRow)) fail(404, 'Middleman request not found.');
+        if (!['pending', 'claimed'].includes(reqRow.status)) fail(409, 'This middleman room is closed.');
+
+        const inserted = await db.prepare(
+          'INSERT INTO middleman_messages(request_id,author_id,body,is_staff) VALUES(?,?,?,?)',
+        ).run(id, user.id, message, user.role === 'admin' ? 1 : 0);
+
+        const cp = await db.prepare('SELECT id FROM users WHERE lower(ign)=lower(?) AND suspended=0').get(reqRow.counterpart_ign);
+        const targets = new Set([reqRow.requester_id, cp?.id, reqRow.assigned_admin].filter(Boolean));
+        targets.delete(user.id);
+        for (const targetId of targets) {
+          await pushNotification({
+            userId: targetId,
+            eventKey: `mm:${id}:msg:${inserted.lastInsertRowid}:u:${targetId}`,
+            kind: 'middleman_message',
+            title: `Middleman Room #${id}`,
+            body: `${user.ign || 'Staff'}: ${message.slice(0, 90)}`,
+            href: `/middleman/${id}`,
+          });
+        }
+      });
+
+      triggerQueues();
+      ctx.json({ ok: true });
+    },
+  },
+  {
+    method: 'POST', path: /^\/api\/middleman\/(\d+)\/(cancel|claim|hold|complete|confirm)$/, auth: 'user', ignRequired: false,
     async handle(ctx, [, rawId, action]) {
       const { db, audit, pushNotification, triggerQueues } = ctx.app;
       const { body, user } = ctx;
       const id = Number(rawId);
 
-      if (action === 'claim' || action === 'complete') await ctx.requireAdmin();
+      if (['claim', 'hold', 'complete'].includes(action)) await ctx.requireAdmin();
 
       await transaction(db, async () => {
         const reqRow = await db.prepare('SELECT * FROM middleman_requests WHERE id=?').get(id);
         if (!reqRow) fail(404, 'Middleman request not found.');
+
+        if (action === 'confirm') {
+          if (!user.ign || user.ign.toLowerCase() !== reqRow.counterpart_ign.toLowerCase()) {
+            fail(403, 'Only the named counterpart can confirm participation.');
+          }
+          if (!['pending', 'claimed'].includes(reqRow.status)) fail(409, 'This request is closed.');
+          await db.prepare('UPDATE middleman_requests SET counterpart_confirmed=1, updated=unixepoch() WHERE id=?').run(id);
+          await pushNotification({
+            userId: reqRow.requester_id,
+            eventKey: `mm:${id}:cp_confirmed`,
+            kind: 'middleman_updated',
+            title: 'Counterpart confirmed',
+            body: `${user.ign} confirmed participation in Middleman Request #${id}.`,
+            href: `/middleman/${id}`,
+          });
+          return;
+        }
 
         if (action === 'cancel') {
           const isAdmin = user.role === 'admin';
@@ -115,7 +218,7 @@ module.exports = [
             kind: 'middleman_updated',
             title: 'Middleman request cancelled',
             body: `Middleman Request #${id} (${reqRow.items_summary}) was cancelled.`,
-            href: '/middleman',
+            href: `/middleman/${id}`,
           });
           return;
         }
@@ -131,7 +234,22 @@ module.exports = [
             kind: 'middleman_updated',
             title: 'Staff middleman assigned',
             body: `${user.ign || 'Staff'} claimed Middleman Request #${id}.`,
-            href: '/middleman',
+            href: `/middleman/${id}`,
+          });
+          return;
+        }
+
+        if (action === 'hold') {
+          if (reqRow.status !== 'claimed') fail(409, 'Claim the request before marking items held.');
+          await db.prepare('UPDATE middleman_requests SET items_held=1, updated=unixepoch() WHERE id=?').run(id);
+          await audit(user, 'Middleman items held', id);
+          await pushNotification({
+            userId: reqRow.requester_id,
+            eventKey: `mm:${id}:held`,
+            kind: 'middleman_updated',
+            title: 'Items held by staff',
+            body: `Staff confirmed holding items in-game for Middleman Request #${id}.`,
+            href: `/middleman/${id}`,
           });
           return;
         }
@@ -148,7 +266,7 @@ module.exports = [
           kind: 'middleman_updated',
           title: 'Middleman deal completed',
           body: `Middleman Request #${id} (${reqRow.items_summary}) was marked completed.`,
-          href: '/middleman',
+          href: `/middleman/${id}`,
         });
       });
 

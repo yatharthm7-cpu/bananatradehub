@@ -30,7 +30,7 @@ function createMinecraftSkins({ request = fetch, now = Date.now } = {}) {
   }
   return {
     async image(name, kind) {
-      if (!validName(name) || !['avatar', 'body'].includes(kind)) throw skinError(400, 'Invalid Minecraft appearance request.');
+      if (!validName(name) || !['avatar', 'body', 'skin'].includes(kind)) throw skinError(400, 'Invalid Minecraft appearance request.');
       const key = name.toLowerCase();
       try {
         const profile = await cached('profile:' + key, async () => {
@@ -44,13 +44,14 @@ function createMinecraftSkins({ request = fetch, now = Date.now } = {}) {
           return result;
         });
         return await cached(kind + ':' + profile.id, async () => {
-          const route = kind === 'body' ? 'renders/body/' : 'avatars/';
-          const response = await request('https://crafatar.com/' + route + profile.id + '?overlay&' + (kind === 'body' ? 'scale=4' : 'size=64'), {
+          const route = kind === 'body' ? 'renders/body/' : kind === 'skin' ? 'skins/' : 'avatars/';
+          const query = kind === 'skin' ? '' : '?overlay&' + (kind === 'body' ? 'scale=4' : 'size=64');
+          const response = await request('https://crafatar.com/' + route + profile.id + query, {
             redirect: 'error', signal: AbortSignal.timeout(5000),
           });
           if (!response.ok || !/^image\/png(?:;|$)/i.test(response.headers.get('content-type') || '')) throw skinError(503, 'Minecraft appearance is temporarily unavailable.');
           const input = await limitedBody(response, 512 * 1024);
-          return await sharp(input, { limitInputPixels: 512 * 512 }).png().toBuffer();
+          return await sharp(input, { limitInputPixels: kind === 'skin' ? 128 * 128 : 512 * 512 }).png().toBuffer();
         });
       } catch (error) {
         if (error.status) throw error;

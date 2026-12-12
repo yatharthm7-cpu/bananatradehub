@@ -1,14 +1,20 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Calculator, Coins, LayoutGrid, Search, Table2 } from 'lucide-react';
-import { apiGet } from '../api';
+import { Bell, Calculator, Coins, LayoutGrid, Search, Table2 } from 'lucide-react';
+import { apiGet, apiPost } from '../api';
+import { useSession } from '../context/SessionContext';
 import { navigate } from '../router';
 import type { ValueItem } from '../types';
 import { CardTilt3D } from '../components/three/CardTilt3D';
+import { Sparkline } from '../components/ui/Sparkline';
 import { SpotlightCard } from '../components/ui/SpotlightCard';
 import { TextBlockAnimation } from '../components/ui/TextBlockAnimation';
 
+type EnrichedValueItem = ValueItem & { history?: number[] };
+
 export function ValuesPage() {
-  const [items, setItems] = useState<ValueItem[]>([]);
+  const { session, notify } = useSession();
+  const [items, setItems] = useState<EnrichedValueItem[]>([]);
+  const [watchedIds, setWatchedIds] = useState<number[]>([]);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('All');
@@ -16,11 +22,29 @@ export function ValuesPage() {
   const [view, setView] = useState<'table' | 'cards'>('table');
 
   useEffect(() => {
-    apiGet<{ items: ValueItem[] }>('/values')
-      .then(d => setItems(d.items))
+    apiGet<{ items: EnrichedValueItem[]; watchedIds?: number[] }>('/values')
+      .then(d => {
+        setItems(d.items);
+        setWatchedIds(d.watchedIds || []);
+      })
       .catch(() => {})
       .finally(() => setLoading(false));
-  }, []);
+  }, [session?.user?.id]);
+
+  const toggleWatch = async (item: EnrichedValueItem) => {
+    if (!session?.user) {
+      notify('Sign in with Discord to watch item prices.', 'info');
+      return;
+    }
+    const watched = !watchedIds.includes(item.id);
+    try {
+      await apiPost(`/values/${item.id}/watch`, { watched });
+      setWatchedIds(prev => (watched ? [...prev, item.id] : prev.filter(id => id !== item.id)));
+      notify(watched ? `Watching ${item.name}.` : `Unwatched ${item.name}.`, 'success');
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Could not update watchlist.', 'error');
+    }
+  };
 
   const categories = useMemo(() => ['All', ...Array.from(new Set(items.map(i => i.category)))], [items]);
 
@@ -119,13 +143,17 @@ export function ValuesPage() {
                 <th className="py-3 px-3">Value (coins)</th>
                 <th className="py-3 px-3">Demand</th>
                 <th className="py-3 px-3">Trend</th>
-                <th className="py-3 px-3 text-right">Calculator</th>
+                <th className="py-3 px-3 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#ffd426]/10">
               {filtered.map(item => (
                 <tr key={item.id} className="hover:bg-[#ffd426]/[0.03]">
-                  <td className="py-3 px-3 font-bold text-[#f4efdc]">{item.name}</td>
+                  <td className="py-3 px-3 font-bold text-[#f4efdc]">
+                    <button type="button" onClick={() => navigate(`/values/${item.id}`)} className="text-left hover:text-[#ffd426] hover:underline">
+                      {item.name}
+                    </button>
+                  </td>
                   <td className="py-3 px-3 text-xs text-[#a39c82]">{item.category}</td>
                   <td className="mono-num py-3 px-3 font-extrabold text-[#ffd426]">{item.value.toLocaleString()}</td>
                   <td className="py-3 px-3">
@@ -142,9 +170,24 @@ export function ValuesPage() {
                   <td className={`py-3 px-3 font-bold ${
                     item.trend === 'up' ? 'text-[#5fd38a]' : item.trend === 'down' ? 'text-[#ff6b5e]' : 'text-[#a39c82]'
                   }`}>
-                    {item.trend === 'up' ? '▲ Up' : item.trend === 'down' ? '▼ Down' : '— Stable'}
+                    <div className="flex items-center gap-2.5">
+                      <Sparkline points={item.history || [item.value]} trend={item.trend} />
+                      <span>{item.trend === 'up' ? '▲' : item.trend === 'down' ? '▼' : '—'}</span>
+                    </div>
                   </td>
-                  <td className="py-3 px-3 text-right">
+                  <td className="py-3 px-3 text-right space-x-1.5 whitespace-nowrap">
+                    <button
+                      type="button"
+                      title={watchedIds.includes(item.id) ? 'Remove price alert' : 'Watch price changes'}
+                      onClick={() => void toggleWatch(item)}
+                      className={`inline-flex items-center rounded-lg border px-2 py-1 text-xs ${
+                        watchedIds.includes(item.id)
+                          ? 'border-[#5fd38a]/50 bg-[#5fd38a]/15 text-[#5fd38a]'
+                          : 'border-[#ffd426]/20 text-[#a39c82] hover:text-[#ffd426]'
+                      }`}
+                    >
+                      <Bell className="h-3 w-3" />
+                    </button>
                     <button
                       type="button"
                       onClick={() => navigate(`/calculator?add=${item.id}`)}
@@ -171,10 +214,17 @@ export function ValuesPage() {
                     {item.trend === 'up' ? '▲ Rising' : item.trend === 'down' ? '▼ Falling' : '— Stable'}
                   </span>
                 </div>
-                <h3 className="text-lg font-extrabold text-[#f4efdc]">{item.name}</h3>
-                <div className="flex items-center gap-1.5 text-2xl font-black text-[#ffd426] mono-num">
-                  <Coins className="h-5 w-5" />
-                  <span>{item.value.toLocaleString()}</span>
+                <h3 className="text-lg font-extrabold text-[#f4efdc]">
+                  <button type="button" onClick={() => navigate(`/values/${item.id}`)} className="text-left hover:text-[#ffd426] hover:underline">
+                    {item.name}
+                  </button>
+                </h3>
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-1.5 text-2xl font-black text-[#ffd426] mono-num">
+                    <Coins className="h-5 w-5" />
+                    <span>{item.value.toLocaleString()}</span>
+                  </div>
+                  <Sparkline points={item.history || [item.value]} trend={item.trend} />
                 </div>
               </div>
               <div className="flex items-center justify-between border-t border-[#ffd426]/10 pt-3 text-xs">

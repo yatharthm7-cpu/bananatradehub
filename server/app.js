@@ -18,6 +18,7 @@ const routes = [
   ...require('./routes/admin'),
   ...require('./routes/values'),
   ...require('./routes/middleman'),
+  ...require('./routes/players'),
 ];
 
 const distDir = path.join(__dirname, '..', 'dist');
@@ -37,7 +38,12 @@ const assetFallback = {
 const SPA_PATHS = new Set(['/', '/admin', '/trades', '/post', '/guide', '/verify', '/values', '/changes', '/calculator', '/trades-board', '/middleman']);
 
 function readStatic(route) {
-  const isSpaPage = SPA_PATHS.has(route) || /^\/trade\/\d+$/.test(route) || /^\/listing\/\d+$/.test(route);
+  const isSpaPage = SPA_PATHS.has(route) ||
+    /^\/trade\/\d+$/.test(route) ||
+    /^\/listing\/\d+$/.test(route) ||
+    /^\/values\/\d+$/.test(route) ||
+    /^\/middleman\/\d+$/.test(route) ||
+    /^\/player\/[A-Za-z0-9_]{3,16}$/.test(route);
   if (isSpaPage) {
     const distHtml = path.join(distDir, 'index.html');
     if (fs.existsSync(distHtml)) return ['text/html; charset=utf-8', fs.readFileSync(distHtml)];

@@ -176,6 +176,23 @@ const schema = `
       updated INTEGER NOT NULL DEFAULT (unixepoch())
     );
     CREATE INDEX IF NOT EXISTS middleman_requester ON middleman_requests(requester_id, id DESC);
+    CREATE TABLE IF NOT EXISTS middleman_messages (
+      id INTEGER PRIMARY KEY,
+      request_id INTEGER NOT NULL REFERENCES middleman_requests(id),
+      author_id INTEGER NOT NULL REFERENCES users(id),
+      body TEXT NOT NULL,
+      is_staff INTEGER NOT NULL DEFAULT 0,
+      created INTEGER NOT NULL DEFAULT (unixepoch())
+    );
+    CREATE INDEX IF NOT EXISTS mm_messages_req ON middleman_messages(request_id, id ASC);
+    CREATE TABLE IF NOT EXISTS value_watchlist (
+      user_id INTEGER NOT NULL REFERENCES users(id),
+      item_id INTEGER NOT NULL REFERENCES value_items(id) ON DELETE CASCADE,
+      target_value INTEGER,
+      created INTEGER NOT NULL DEFAULT (unixepoch()),
+      PRIMARY KEY(user_id, item_id)
+    );
+    CREATE INDEX IF NOT EXISTS watchlist_item ON value_watchlist(item_id);
   `;
 
 // Additive, repeat-safe column migrations: [table, column, definition].
@@ -186,6 +203,8 @@ const columns = [
   ['trades', 'seller_confirmed_at', 'INTEGER'],
   ['trades', 'completed_at', 'INTEGER'],
   ['trades', 'updated_at', 'INTEGER NOT NULL DEFAULT 0'],
+  ['middleman_requests', 'counterpart_confirmed', 'INTEGER NOT NULL DEFAULT 0'],
+  ['middleman_requests', 'items_held', 'INTEGER NOT NULL DEFAULT 0'],
 ];
 
 function openDatabase(file = path.join(__dirname, '..', 'data', 'marketplace.sqlite')) {

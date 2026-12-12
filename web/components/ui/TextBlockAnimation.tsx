@@ -39,15 +39,16 @@ export function TextBlockAnimation({
         const durMs = duration * 1000;
 
         text.style.opacity = '0';
-        curtain.animate(
+        const anim = curtain.animate(
           [
             { transform: 'scaleX(0)', transformOrigin: 'left center', offset: 0 },
-            { transform: 'scaleX(1)', transformOrigin: 'left center', offset: 0.48 },
-            { transform: 'scaleX(1)', transformOrigin: 'right center', offset: 0.52 },
+            { transform: 'scaleX(1)', transformOrigin: 'left center', offset: 0.45 },
+            { transform: 'scaleX(1)', transformOrigin: 'right center', offset: 0.55 },
             { transform: 'scaleX(0)', transformOrigin: 'right center', offset: 1 },
           ],
-          { duration: durMs, delay: startMs, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' },
+          { duration: durMs, delay: startMs, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'none' },
         );
+        anim.onfinish = () => { curtain.style.transform = 'scaleX(0)'; };
         text.animate(
           [
             { opacity: 0, offset: 0 },

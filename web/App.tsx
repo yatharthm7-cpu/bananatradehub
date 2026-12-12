@@ -4,10 +4,13 @@ import { useRoute } from './router';
 import { Header } from './components/Header';
 import { HomePage } from './pages/HomePage';
 import { ValuesPage } from './pages/ValuesPage';
+import { ValueDetailPage } from './pages/ValueDetailPage';
 import { ValueChangesPage } from './pages/ValueChangesPage';
 import { CalculatorPage } from './pages/CalculatorPage';
 import { TradesBoardPage } from './pages/TradesBoardPage';
 import { MiddlemanPage } from './pages/MiddlemanPage';
+import { MiddlemanRoomPage } from './pages/MiddlemanRoomPage';
+import { PlayerProfilePage } from './pages/PlayerProfilePage';
 import { ListingDetailPage } from './pages/ListingDetailPage';
 import { PostListingPage } from './pages/PostListingPage';
 import { MyTradesPage } from './pages/MyTradesPage';
@@ -22,10 +25,16 @@ function RouterView() {
 
   const listingMatch = /^\/listing\/(\d+)$/.exec(pathname);
   const tradeMatch = /^\/trade\/(\d+)$/.exec(pathname);
+  const valueMatch = /^\/values\/(\d+)$/.exec(pathname);
+  const mmMatch = /^\/middleman\/(\d+)$/.exec(pathname);
+  const playerMatch = /^\/player\/([A-Za-z0-9_]{3,16})$/.exec(pathname);
 
   let page: React.ReactNode;
   if (listingMatch) page = <ListingDetailPage listingId={Number(listingMatch[1])} />;
   else if (tradeMatch) page = <TradeRoomPage tradeId={Number(tradeMatch[1])} />;
+  else if (valueMatch) page = <ValueDetailPage itemId={Number(valueMatch[1])} />;
+  else if (mmMatch) page = <MiddlemanRoomPage requestId={Number(mmMatch[1])} />;
+  else if (playerMatch) page = <PlayerProfilePage ign={playerMatch[1]} />;
   else if (pathname === '/values') page = <ValuesPage />;
   else if (pathname === '/changes') page = <ValueChangesPage />;
   else if (pathname === '/calculator') page = <CalculatorPage />;

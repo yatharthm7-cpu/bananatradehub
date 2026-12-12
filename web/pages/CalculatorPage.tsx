@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowLeftRight, Plus, RotateCcw, Scale, Trash2 } from 'lucide-react';
+import { ArrowLeftRight, Plus, RotateCcw, Scale, Share2, Trash2 } from 'lucide-react';
 import { apiGet } from '../api';
+import { useSession } from '../context/SessionContext';
 import { navigate } from '../router';
 import type { ValueItem } from '../types';
 import { TradeScale3D } from '../components/three/TradeScale3D';
@@ -15,6 +16,7 @@ interface CalcRow {
 }
 
 export function CalculatorPage() {
+  const { notify } = useSession();
   const [items, setItems] = useState<ValueItem[]>([]);
   const [giveRows, setGiveRows] = useState<CalcRow[]>([]);
   const [getRows, setGetRows] = useState<CalcRow[]>([]);
@@ -24,10 +26,23 @@ export function CalculatorPage() {
       .then(d => {
         setItems(d.items);
         if (d.items.length > 0) {
-          const addParam = Number(new URLSearchParams(window.location.search).get('add'));
+          const params = new URLSearchParams(window.location.search);
+          const parseSide = (raw: string | null) =>
+            (raw || '')
+              .split(',')
+              .map(part => {
+                const [idStr, qtyStr] = part.split(':');
+                const itemId = Number(idStr);
+                const quantity = Math.max(1, Number(qtyStr) || 1);
+                return d.items.some(i => i.id === itemId) ? { key: Math.random().toString(36).slice(2), itemId, quantity } : null;
+              })
+              .filter((r): r is CalcRow => Boolean(r));
+          const parsedG = parseSide(params.get('g'));
+          const parsedR = parseSide(params.get('r'));
+          const addParam = Number(params.get('add'));
           const initialId = d.items.some(i => i.id === addParam) ? addParam : d.items[0].id;
-          setGiveRows([{ key: 'g1', itemId: initialId, quantity: 1 }]);
-          setGetRows([{ key: 'r1', itemId: d.items[Math.min(1, d.items.length - 1)].id, quantity: 1 }]);
+          setGiveRows(parsedG.length ? parsedG : [{ key: 'g1', itemId: initialId, quantity: 1 }]);
+          setGetRows(parsedR.length ? parsedR : [{ key: 'r1', itemId: d.items[Math.min(1, d.items.length - 1)].id, quantity: 1 }]);
         }
       })
       .catch(() => {});
@@ -196,15 +211,28 @@ export function CalculatorPage() {
             <p className="text-[#a39c82]">If split 50/50 between both players: ~{Math.round(fee / 2).toLocaleString()} coins each.</p>
           </div>
 
-          <FlowButton
-            text="Request Middleman with this trade"
-            icon={<Scale className="h-4 w-4" />}
-            onClick={() => {
-              const summary = `Giving (${formatSideSummary(giveRows)}) for (${formatSideSummary(getRows)})`;
-              const est = Math.round((giveTotal + getTotal) / 2);
-              navigate(`/middleman?items=${encodeURIComponent(summary)}&est=${est}`);
-            }}
-          />
+          <div className="flex flex-wrap gap-2.5">
+            <FlowButton
+              text="Request Middleman with this trade"
+              icon={<Scale className="h-4 w-4" />}
+              onClick={() => {
+                const summary = `Giving (${formatSideSummary(giveRows)}) for (${formatSideSummary(getRows)})`;
+                const est = Math.round((giveTotal + getTotal) / 2);
+                navigate(`/middleman?items=${encodeURIComponent(summary)}&est=${est}`);
+              }}
+            />
+            <button
+              type="button"
+              onClick={() => {
+                const encode = (rows: CalcRow[]) => rows.map(r => `${r.itemId}:${r.quantity}`).join(',');
+                const url = `${window.location.origin}/calculator?g=${encode(giveRows)}&r=${encode(getRows)}`;
+                navigator.clipboard?.writeText(url).then(() => notify('Shareable trade link copied!', 'success')).catch(() => {});
+              }}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#ffd426]/30 px-4 py-2 text-xs font-bold text-[#ffd426] hover:bg-[#ffd426]/10"
+            >
+              <Share2 className="h-3.5 w-3.5" /> Share link
+            </button>
+          </div>
         </div>
       </SpotlightCard>
     </div>

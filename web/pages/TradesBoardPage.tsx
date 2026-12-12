@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { LayoutGrid, PlusCircle, RefreshCw, Search, Table2 } from 'lucide-react';
 import { apiGet, formatRelativeTime, parseDetails } from '../api';
 import { useSession } from '../context/SessionContext';
-import { navigate } from '../router';
+import { Link, navigate } from '../router';
 import type { Listing } from '../types';
 import { ListingCard } from '../components/ListingCard';
 import { FlowButton } from '../components/ui/FlowButton';
@@ -152,10 +152,10 @@ export function TradesBoardPage() {
                 return (
                   <tr key={l.id} className="hover:bg-[#ffd426]/[0.03]">
                     <td className="py-3 px-3">
-                      <div className="flex items-center gap-2">
+                      <Link to={`/player/${encodeURIComponent(l.seller)}`} className="flex items-center gap-2 hover:text-[#ffd426]">
                         <PlayerSkin ign={l.seller} view="avatar" size={26} />
-                        <span className="font-semibold text-[#f4efdc]">{l.seller}</span>
-                      </div>
+                        <span className="font-semibold text-[#f4efdc] hover:text-[#ffd426]">{l.seller}</span>
+                      </Link>
                     </td>
                     <td className="py-3 px-3">
                       <span className="font-bold text-[#ffd426]">{l.quantity} × {details?.customName || l.item}</span>
