@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { TrendingDown, TrendingUp } from 'lucide-react';
 import { apiGet, formatExactTime, peekCache } from '../api';
 import type { ValueChange } from '../types';
+import { ItemPixelIcon } from '../components/ui/ItemPixelIcon';
 import { SpotlightCard } from '../components/ui/SpotlightCard';
 import { TextBlockAnimation } from '../components/ui/TextBlockAnimation';
 
@@ -80,7 +81,12 @@ export function ValueChangesPage() {
                 return (
                   <tr key={c.id} className="hover:bg-[#F4D9A0]/[0.03]">
                     <td className="py-3 px-3 text-xs text-[#BCA88E] whitespace-nowrap">{formatExactTime(c.created)}</td>
-                    <td className="py-3 px-3 font-bold text-[#FAF3E6]">{c.item_name}</td>
+                    <td className="py-3 px-3 font-bold text-[#FAF3E6]">
+                      <div className="flex items-center gap-2.5">
+                        <ItemPixelIcon name={c.item_name} size={22} />
+                        <span>{c.item_name}</span>
+                      </div>
+                    </td>
                     <td className="mono-num py-3 px-3 text-[#BCA88E]">{c.old_value.toLocaleString()}</td>
                     <td className={`mono-num py-3 px-3 font-bold ${up ? 'text-[#5fd38a]' : down ? 'text-[#ff6b5e]' : 'text-[#F4D9A0]'}`}>
                       {c.new_value.toLocaleString()}

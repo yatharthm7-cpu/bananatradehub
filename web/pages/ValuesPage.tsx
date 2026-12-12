@@ -6,6 +6,7 @@ import { navigate } from '../router';
 import type { CurrencyItem, ValueItem } from '../types';
 import { CurrencyConverter } from '../components/CurrencyConverter';
 import { CardTilt3D } from '../components/three/CardTilt3D';
+import { ItemPixelIcon } from '../components/ui/ItemPixelIcon';
 import { Sparkline } from '../components/ui/Sparkline';
 import { SpotlightCard } from '../components/ui/SpotlightCard';
 import { TextBlockAnimation } from '../components/ui/TextBlockAnimation';
@@ -163,16 +164,21 @@ export function ValuesPage() {
               {filtered.map(item => (
                 <tr key={item.id} className="hover:bg-[#F4D9A0]/[0.03]">
                   <td className="py-3 px-3 font-bold text-[#FAF3E6]">
-                    <button type="button" onClick={() => navigate(`/values/${item.id}`)} className="text-left hover:text-[#F4D9A0] hover:underline">
-                      {item.name}
-                    </button>
-                    {item.tags && (
-                      <div className="mt-1 flex flex-wrap gap-1">
-                        {item.tags.split(',').map(t => t.trim()).filter(Boolean).map(tag => (
-                          <span key={tag} className="rounded bg-[#5B4632]/40 px-1.5 py-0.5 text-[10px] font-medium text-[#E6D5BC]">{tag}</span>
-                        ))}
+                    <div className="flex items-center gap-2.5">
+                      <ItemPixelIcon name={item.name} category={item.category} size={24} />
+                      <div>
+                        <button type="button" onClick={() => navigate(`/values/${item.id}`)} className="text-left hover:text-[#F4D9A0] hover:underline">
+                          {item.name}
+                        </button>
+                        {item.tags && (
+                          <div className="mt-1 flex flex-wrap gap-1">
+                            {item.tags.split(',').map(t => t.trim()).filter(Boolean).map(tag => (
+                              <span key={tag} className="rounded bg-[#5B4632]/40 px-1.5 py-0.5 text-[10px] font-medium text-[#E6D5BC]">{tag}</span>
+                            ))}
+                          </div>
+                        )}
                       </div>
-                    )}
+                    </div>
                   </td>
                   <td className="py-3 px-3 text-xs text-[#BCA88E]">{item.category}</td>
                   <td
@@ -244,11 +250,14 @@ export function ValuesPage() {
                     {item.trend === 'up' ? '▲ Rising' : item.trend === 'down' ? '▼ Falling' : '— Stable'}
                   </span>
                 </div>
-                <h3 className="text-lg font-extrabold text-[#FAF3E6]">
-                  <button type="button" onClick={() => navigate(`/values/${item.id}`)} className="text-left hover:text-[#F4D9A0] hover:underline">
-                    {item.name}
-                  </button>
-                </h3>
+                <div className="flex items-center gap-2.5">
+                  <ItemPixelIcon name={item.name} category={item.category} size={28} />
+                  <h3 className="text-lg font-extrabold text-[#FAF3E6]">
+                    <button type="button" onClick={() => navigate(`/values/${item.id}`)} className="text-left hover:text-[#F4D9A0] hover:underline">
+                      {item.name}
+                    </button>
+                  </h3>
+                </div>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2 text-2xl font-black text-[#F4D9A0] mono-num">
                     <span className="mc-ico gold" />

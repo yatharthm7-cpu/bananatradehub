@@ -8,6 +8,7 @@ import type { CurrencyItem, ValueItem } from '../types';
 import { CurrencyConverter } from '../components/CurrencyConverter';
 import { TradeScale3D } from '../components/three/TradeScale3D';
 import { FlowButton } from '../components/ui/FlowButton';
+import { ItemPixelIcon } from '../components/ui/ItemPixelIcon';
 import { SpotlightCard } from '../components/ui/SpotlightCard';
 import { TextBlockAnimation } from '../components/ui/TextBlockAnimation';
 
@@ -169,7 +170,11 @@ export function CalculatorPage() {
       <div className="space-y-2.5">
         {rows.map(row => (
           <div key={row.key} className="flex items-center gap-2">
-            <span className={`mc-ico ${refIcon(row.ref)}`} />
+            {row.ref.startsWith('c:') ? (
+              <span className={`mc-ico ${refIcon(row.ref)}`} />
+            ) : (
+              <ItemPixelIcon name={refName(row.ref)} category={itemById.get(Number(row.ref.split(':')[1]))?.category} size={20} />
+            )}
             <select
               value={row.ref}
               onChange={e => {

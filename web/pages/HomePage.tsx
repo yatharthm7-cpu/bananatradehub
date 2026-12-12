@@ -13,7 +13,10 @@ import { navigate } from '../router';
 import type { HubStats, Listing, ValueChange, ValueItem } from '../types';
 import { HeroVoxelScene } from '../components/three/HeroVoxelScene';
 import { CardTilt3D } from '../components/three/CardTilt3D';
+import { AnimatedNumber } from '../components/ui/AnimatedNumber';
 import { FlowButton } from '../components/ui/FlowButton';
+import { HeroEmbers } from '../components/ui/HeroEmbers';
+import { ItemPixelIcon } from '../components/ui/ItemPixelIcon';
 import { SpotlightCard } from '../components/ui/SpotlightCard';
 import { TextBlockAnimation } from '../components/ui/TextBlockAnimation';
 
@@ -43,6 +46,7 @@ export function HomePage() {
       {/* Webstore-Style Centered Banner Hero */}
       <section className="obsidian-grid relative overflow-hidden rounded-3xl border border-[#F4D9A0]/20 bg-gradient-to-b from-[#2a2017]/95 via-[#1e1610]/95 to-[#16110c] px-5 py-8 sm:px-10 sm:py-10 shadow-[0_30px_90px_-30px_rgba(200,121,44,0.35)]">
         <div className="pointer-events-none absolute inset-x-0 top-0 h-80 webstore-glow" aria-hidden="true" />
+        <HeroEmbers />
 
         <div className="relative z-10 flex flex-col items-center text-center space-y-5">
           <img
@@ -90,14 +94,16 @@ export function HomePage() {
       {/* 4 Live Stat Cards */}
       <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {[
-          { value: stats ? String(stats.itemsValued) : '—', label: 'Items valued', sub: 'Live BoxPvP list' },
-          { value: stats ? String(stats.openListings) : '—', label: 'Open verified trades', sub: `${stats?.completedTrades ?? 0} completed` },
-          { value: stats ? String(stats.completedMiddleman) : '—', label: 'Middleman deals', sub: 'Staff-coordinated' },
-          { value: `${stats?.middlemanFeePercent ?? 5}%`, label: 'Middleman fee', sub: 'Split or single payer' },
+          { num: stats ? stats.itemsValued : null, suffix: '', label: 'Items valued', sub: 'Live BoxPvP list' },
+          { num: stats ? stats.openListings : null, suffix: '', label: 'Open verified trades', sub: `${stats?.completedTrades ?? 0} completed` },
+          { num: stats ? stats.completedMiddleman : null, suffix: '', label: 'Middleman deals', sub: 'Staff-coordinated' },
+          { num: stats ? stats.middlemanFeePercent : 5, suffix: '%', label: 'Middleman fee', sub: 'Split or single payer' },
         ].map(card => (
           <CardTilt3D key={card.label} className="p-5">
             <div className="tilt-elevate">
-              <div className="mono-num text-3xl font-black text-[#F4D9A0]">{card.value}</div>
+              <div className="mono-num text-3xl font-black text-[#F4D9A0]">
+                <AnimatedNumber value={card.num} suffix={card.suffix} />
+              </div>
               <div className="mt-1 text-sm font-bold text-[#FAF3E6]">{card.label}</div>
               <div className="mt-0.5 text-xs text-[#BCA88E]">{card.sub}</div>
             </div>
@@ -125,11 +131,12 @@ export function HomePage() {
             <div className="divide-y divide-[#F4D9A0]/10">
               {values.map(item => (
                 <div key={item.id} className="flex items-center justify-between py-2.5 text-sm">
-                  <div>
-                    <button type="button" onClick={() => navigate(`/values/${item.id}`)} className="font-semibold text-[#FAF3E6] hover:text-[#F4D9A0] hover:underline">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <ItemPixelIcon name={item.name} category={item.category} size={22} />
+                    <button type="button" onClick={() => navigate(`/values/${item.id}`)} className="truncate font-semibold text-[#FAF3E6] hover:text-[#F4D9A0] hover:underline">
                       {item.name}
                     </button>
-                    <span className="ml-2 rounded-full border border-[#F4D9A0]/20 px-2 py-0.5 text-[10px] text-[#BCA88E]">{item.demand}</span>
+                    <span className="shrink-0 rounded-full border border-[#F4D9A0]/20 px-2 py-0.5 text-[10px] text-[#BCA88E]">{item.demand}</span>
                   </div>
                   <div className="flex items-center gap-3">
                     <span className="mono-num font-bold text-[#F4D9A0]">{item.value.toLocaleString()} CC</span>

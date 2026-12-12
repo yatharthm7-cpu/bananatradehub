@@ -5,6 +5,7 @@ import { OFFICIAL_LINKS } from './constants';
 import { SessionProvider, useSession } from './context/SessionContext';
 import { useRoute } from './router';
 import { Header } from './components/Header';
+import { MobileDock } from './components/MobileDock';
 import { HomePage } from './pages/HomePage';
 import { ValuesPage } from './pages/ValuesPage';
 import { ValueDetailPage } from './pages/ValueDetailPage';
@@ -40,7 +41,7 @@ function FooterBar() {
   };
 
   return (
-    <footer className="border-t border-[#F4D9A0]/15 bg-[#16110c]/95 py-8 text-xs text-[#BCA88E]">
+    <footer className="border-t border-[#F4D9A0]/15 bg-[#16110c]/95 pt-8 pb-24 lg:pb-8 text-xs text-[#BCA88E]">
       <div className="mx-auto max-w-7xl space-y-5 px-4 sm:px-6">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <button
@@ -155,6 +156,7 @@ function RouterView() {
         </div>
       </main>
       <FooterBar />
+      <MobileDock currentPath={pathname} />
     </div>
   );
 }
