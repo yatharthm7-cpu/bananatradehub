@@ -60,7 +60,7 @@ export function HomePage() {
           </TextBlockAnimation>
 
           <p className="max-w-2xl text-sm leading-relaxed text-[#BCA88E]">
-            Track live BoxPvP coin values, compare Compressed Coin offers on the 3D trade calculator, browse screenshot-verified listings, and request an official BananaSMP staff middleman.
+            Track live Compressed Coin values, compare offers on the 3D trade calculator, browse screenshot-verified listings, and request an official BananaSMP staff middleman.
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
@@ -132,7 +132,7 @@ export function HomePage() {
                     <span className="ml-2 rounded-full border border-[#F4D9A0]/20 px-2 py-0.5 text-[10px] text-[#BCA88E]">{item.demand}</span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="mono-num font-bold text-[#F4D9A0]">{item.value.toLocaleString()}</span>
+                    <span className="mono-num font-bold text-[#F4D9A0]">{item.value.toLocaleString()} CC</span>
                     <span className={item.trend === 'up' ? 'text-[#5fd38a]' : item.trend === 'down' ? 'text-[#ff6b5e]' : 'text-[#BCA88E]'}>
                       {item.trend === 'up' ? '▲' : item.trend === 'down' ? '▼' : '—'}
                     </span>
@@ -160,7 +160,7 @@ export function HomePage() {
                     </div>
                     <span className={`inline-flex items-center gap-1 font-bold ${up ? 'text-[#5fd38a]' : 'text-[#ff6b5e]'}`}>
                       {up ? <TrendingUp className="h-3.5 w-3.5" /> : <TrendingDown className="h-3.5 w-3.5" />}
-                      {up ? '+' : ''}{(c.new_value - c.old_value).toLocaleString()}
+                      {up ? '+' : ''}{(Math.round((c.new_value - c.old_value) * 100) / 100).toLocaleString()} CC
                     </span>
                   </div>
                 );

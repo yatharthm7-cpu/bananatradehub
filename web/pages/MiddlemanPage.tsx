@@ -53,7 +53,7 @@ export function MiddlemanPage() {
   }, [loadRequests]);
 
   const estNum = Number(estimatedValue) || 0;
-  const estFee = Math.round(estNum * 0.05);
+  const estFee = Math.round(estNum * 0.05 * 100) / 100;
 
   const submitRequest = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -63,7 +63,7 @@ export function MiddlemanPage() {
       await apiPost('/middleman', {
         counterpartIgn: counterpartIgn.trim(),
         itemsSummary: itemsSummary.trim(),
-        estimatedValue: estNum > 0 ? Math.round(estNum) : 0,
+        estimatedValue: estNum > 0 ? Math.round(estNum * 100) / 100 : 0,
         feePayer,
         notes: notes.trim(),
       });
@@ -201,14 +201,15 @@ export function MiddlemanPage() {
 
               <div className="grid gap-3 sm:grid-cols-2">
                 <label className="block text-xs font-medium text-[#E6D5BC]">
-                  Estimated coin value (optional)
+                  Estimated value in Compressed Coins (optional)
                   <input
                     type="number"
                     min={0}
+                    step="any"
                     max={100000000}
                     value={estimatedValue}
                     onChange={e => setEstimatedValue(e.target.value)}
-                    placeholder="e.g. 9000"
+                    placeholder="e.g. 9"
                     className="mono-num mt-1 w-full rounded-xl border border-[#F4D9A0]/20 bg-[#16110c] px-3 py-2 text-sm text-[#FAF3E6]"
                   />
                 </label>
@@ -229,8 +230,8 @@ export function MiddlemanPage() {
 
               {estNum > 0 && (
                 <div className="rounded-xl border border-[#F4D9A0]/20 bg-[#F4D9A0]/10 px-3.5 py-2 text-xs text-[#F4D9A0]">
-                  Estimated 5% fee: <strong className="mono-num">{estFee.toLocaleString()} coins</strong>
-                  {feePayer === 'split' ? ` (~${Math.round(estFee / 2).toLocaleString()} each)` : ''}
+                  Estimated 5% fee: <strong className="mono-num">{estFee.toLocaleString()} Compressed Coins</strong>
+                  {feePayer === 'split' ? ` (~${(Math.round((estFee / 2) * 100) / 100).toLocaleString()} each)` : ''}
                 </div>
               )}
 
@@ -292,7 +293,7 @@ export function MiddlemanPage() {
                   <div className="flex flex-wrap items-center justify-between gap-2 text-[#BCA88E]">
                     <span>
                       Fee: {r.fee_payer}
-                      {r.estimated_value > 0 ? ` · Est: ${r.estimated_value.toLocaleString()} coins` : ''}
+                      {r.estimated_value > 0 ? ` · Est: ${r.estimated_value.toLocaleString()} CC` : ''}
                       {r.admin_ign ? ` · Staff: ${r.admin_ign}` : ''}
                     </span>
                     <span>{formatRelativeTime(r.created)}</span>

@@ -96,9 +96,10 @@ export function ValueDetailPage({ itemId }: { itemId: number }) {
           </span>
           <h1 className="text-2xl font-black text-[#FAF3E6]">{item.name}</h1>
           <div className="mono-num flex items-center gap-2 text-3xl font-black text-[#F4D9A0]">
-            <Coins className="h-6 w-6" />
+            <span className="mc-ico gold" />
             <span>{item.value.toLocaleString()}</span>
           </div>
+          <div className="text-xs font-semibold text-[#BCA88E]">Compressed Coins</div>
           <FlowButton
             text="Add to 3D Calculator"
             icon={<Calculator className="h-4 w-4" />}
@@ -111,7 +112,7 @@ export function ValueDetailPage({ itemId }: { itemId: number }) {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-base font-bold text-[#FAF3E6]">Price History Chart</h2>
               <div className="mono-num text-xs text-[#BCA88E]">
-                Range: {minVal.toLocaleString()} – {maxVal.toLocaleString()} coins
+                Range: {minVal.toLocaleString()} – {maxVal.toLocaleString()} Compressed Coins
               </div>
             </div>
 
@@ -126,7 +127,7 @@ export function ValueDetailPage({ itemId }: { itemId: number }) {
               </svg>
               {hoverIdx !== null && coords[hoverIdx] ? (
                 <div className="mt-2 text-xs text-[#F4D9A0]">
-                  <strong>{coords[hoverIdx].value.toLocaleString()} coins</strong> · {coords[hoverIdx].label}
+                  <strong>{coords[hoverIdx].value.toLocaleString()} Compressed Coins</strong> · {coords[hoverIdx].label}
                   {coords[hoverIdx].note ? ` — ${coords[hoverIdx].note}` : ''}
                 </div>
               ) : (
@@ -155,8 +156,9 @@ export function ValueDetailPage({ itemId }: { itemId: number }) {
               <div className="flex flex-wrap items-center gap-2.5 text-xs">
                 <input
                   type="number"
-                  min={1}
-                  placeholder="Optional max target coins (blank = any change)"
+                  min={0.01}
+                  step="any"
+                  placeholder="Optional max target Compressed Coins (blank = any change)"
                   value={targetInput}
                   onChange={e => setTargetInput(e.target.value)}
                   className="mono-num flex-1 min-w-[210px] rounded-xl border border-[#F4D9A0]/20 bg-[#16110c] px-3 py-2 text-[#FAF3E6]"

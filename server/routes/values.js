@@ -141,9 +141,9 @@ module.exports = [
       }
       let targetValue = null;
       if (body.targetValue !== undefined && body.targetValue !== null && body.targetValue !== '') {
-        targetValue = Number(body.targetValue);
-        if (!Number.isInteger(targetValue) || targetValue < 1 || targetValue > 100_000_000) {
-          fail(400, 'Target value must be between 1 and 100,000,000 coins.');
+        targetValue = Math.round(Number(body.targetValue) * 100) / 100;
+        if (!Number.isFinite(targetValue) || targetValue < 0.01 || targetValue > 100_000_000) {
+          fail(400, 'Target value must be between 0.01 and 100,000,000 Compressed Coins.');
         }
       }
       await db.prepare(
@@ -172,8 +172,8 @@ module.exports = [
       const name = field(body.name, 'Item name', 2, 64);
       if (!CATEGORIES.has(body.category)) fail(400, 'Choose a valid category.');
       if (!DEMANDS.has(body.demand)) fail(400, 'Choose High, Mid, or Low demand.');
-      const value = Number(body.value);
-      if (!Number.isInteger(value) || value < 1 || value > 100_000_000) fail(400, 'Value must be between 1 and 100,000,000 coins.');
+      const value = Math.round(Number(body.value) * 100) / 100;
+      if (!Number.isFinite(value) || value < 0.01 || value > 100_000_000) fail(400, 'Value must be between 0.01 and 100,000,000 Compressed Coins.');
       const note = field(body.note ?? '', 'Update note', 0, 240);
 
       let savedId;
@@ -203,9 +203,9 @@ module.exports = [
                 eventKey: `watch:${id}:${changeRes.lastInsertRowid}:u:${watcher.user_id}`,
                 kind: 'value_alert',
                 title: `${name} value updated`,
-                body: `${name} moved from ${existing.value.toLocaleString()} to ${value.toLocaleString()} coins.`,
+                body: `${name} moved from ${existing.value.toLocaleString()} to ${value.toLocaleString()} Compressed Coins.`,
                 href: `/values/${id}`,
-                dmMessage: `Watchlist alert: ${name} is now ${value.toLocaleString()} coins (was ${existing.value.toLocaleString()}).`,
+                dmMessage: `Watchlist alert: ${name} is now ${value.toLocaleString()} Compressed Coins (was ${existing.value.toLocaleString()}).`,
               });
             }
             notifyWatchers = watchers.length > 0;

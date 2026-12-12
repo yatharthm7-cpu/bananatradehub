@@ -67,27 +67,27 @@ for (const driver of ['SQLite', 'Turso']) {
     // Non-admin blocked from editing values
     await h.request('/admin/values', 'seller', { name: 'Test Item', category: 'Rare', value: 100, demand: 'Low' }, 403);
 
-    // Admin adds a new item and updates an existing item
+    // Admin adds a new item and updates an existing item (in Compressed Coins)
     const added = await h.request('/admin/values', 'admin', {
-      name: 'Netherite Chestplate', category: 'Gear', value: 1800, demand: 'High', note: 'Added to BoxPvP list',
+      name: 'Netherite Chestplate', category: 'Gear', value: 1.8, demand: 'High', note: 'Added to BoxPvP list',
     });
     assert.ok(added.id > 0);
 
     const elytra = first.items.find(i => i.name === 'Elytra');
     await h.request('/admin/values', 'admin', {
-      id: elytra.id, name: 'Elytra', category: 'Rare', value: 5000, demand: 'High', note: 'Weekend event demand',
+      id: elytra.id, name: 'Elytra', category: 'Rare', value: 5, demand: 'High', note: 'Weekend event demand',
     });
 
     const after = await h.request('/values');
     assert.equal(after.items.length, 11);
     const updatedElytra = after.items.find(i => i.id === elytra.id);
-    assert.equal(updatedElytra.value, 5000);
+    assert.equal(updatedElytra.value, 5);
     assert.equal(updatedElytra.trend, 'up');
 
     const changes = await h.request('/value-changes');
     assert.equal(changes[0].item_name, 'Elytra');
-    assert.equal(changes[0].old_value, 4500);
-    assert.equal(changes[0].new_value, 5000);
+    assert.equal(changes[0].old_value, 4.5);
+    assert.equal(changes[0].new_value, 5);
 
     const stats = await h.request('/hub-stats');
     assert.equal(stats.itemsValued, 11);
@@ -149,18 +149,18 @@ for (const driver of ['SQLite', 'Turso']) {
     const elytra = items.find(i => i.name === 'Elytra');
     assert.ok(elytra.history.length >= 2);
 
-    await h.request(`/values/${elytra.id}/watch`, 'buyer', { targetValue: 4000 });
+    await h.request(`/values/${elytra.id}/watch`, 'buyer', { targetValue: 4 });
     const detail = await h.request(`/values/${elytra.id}`, 'buyer');
-    assert.equal(detail.watch.target_value, 4000);
+    assert.equal(detail.watch.target_value, 4);
 
     // Update above target does not notify; update at/below target notifies buyer
     await h.request('/admin/values', 'admin', {
-      id: elytra.id, name: 'Elytra', category: 'Rare', value: 4200, demand: 'High', note: 'Minor dip',
+      id: elytra.id, name: 'Elytra', category: 'Rare', value: 4.2, demand: 'High', note: 'Minor dip',
     });
     assert.equal((await h.request('/notifications', 'buyer')).unreadCount, 0);
 
     await h.request('/admin/values', 'admin', {
-      id: elytra.id, name: 'Elytra', category: 'Rare', value: 3900, demand: 'High', note: 'Target reached',
+      id: elytra.id, name: 'Elytra', category: 'Rare', value: 3.9, demand: 'High', note: 'Target reached',
     });
     const buyerNotifs = await h.request('/notifications', 'buyer');
     assert.equal(buyerNotifs.unreadCount, 1);

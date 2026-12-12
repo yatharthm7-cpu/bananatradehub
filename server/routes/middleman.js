@@ -81,9 +81,9 @@ module.exports = [
       if (counterpartIgn.toLowerCase() === user.ign.toLowerCase()) fail(400, 'Enter another player’s Minecraft IGN.');
 
       const itemsSummary = field(body.itemsSummary, 'Items being traded', 5, 500);
-      const estimatedValue = body.estimatedValue === undefined || body.estimatedValue === '' ? 0 : Number(body.estimatedValue);
-      if (!Number.isInteger(estimatedValue) || estimatedValue < 0 || estimatedValue > 100_000_000) {
-        fail(400, 'Estimated value must be an integer between 0 and 100,000,000 coins.');
+      const estimatedValue = body.estimatedValue === undefined || body.estimatedValue === '' ? 0 : Math.round(Number(body.estimatedValue) * 100) / 100;
+      if (!Number.isFinite(estimatedValue) || estimatedValue < 0 || estimatedValue > 100_000_000) {
+        fail(400, 'Estimated value must be between 0 and 100,000,000 Compressed Coins.');
       }
       const feePayer = body.feePayer || 'split';
       if (!FEE_PAYERS.has(feePayer)) fail(400, 'Choose a valid fee split option.');

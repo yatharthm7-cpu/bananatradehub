@@ -228,7 +228,7 @@ export function AdminPage() {
               <select value={newCat} onChange={e => setNewCat(e.target.value as ValueItem['category'])} className="rounded-xl border border-[#F4D9A0]/20 bg-[#16110c] px-3 py-2 text-[#FAF3E6]">
                 {['Rare', 'P2W', 'Gear', 'Keys', 'Books', 'PvP', 'Utility'].map(c => <option key={c}>{c}</option>)}
               </select>
-              <input required type="number" min={1} placeholder="Coins" value={newVal} onChange={e => setNewVal(e.target.value)} className="mono-num rounded-xl border border-[#F4D9A0]/20 bg-[#16110c] px-3 py-2 text-[#FAF3E6]" />
+              <input required type="number" min={0.01} step="any" placeholder="Compressed Coins" value={newVal} onChange={e => setNewVal(e.target.value)} className="mono-num rounded-xl border border-[#F4D9A0]/20 bg-[#16110c] px-3 py-2 text-[#FAF3E6]" />
               <select value={newDemand} onChange={e => setNewDemand(e.target.value as ValueItem['demand'])} className="rounded-xl border border-[#F4D9A0]/20 bg-[#16110c] px-3 py-2 text-[#FAF3E6]">
                 {['High', 'Mid', 'Low'].map(d => <option key={d}>{d}</option>)}
               </select>
@@ -247,7 +247,8 @@ export function AdminPage() {
                   </div>
                   <input
                     type="number"
-                    min={1}
+                    min={0.01}
+                    step="any"
                     value={edit.value}
                     onChange={e => setEditValues(prev => ({ ...prev, [item.id]: { ...edit, value: e.target.value } }))}
                     className="mono-num sm:col-span-2 rounded-lg border border-[#F4D9A0]/20 bg-[#211912] px-2.5 py-1.5 text-[#F4D9A0]"

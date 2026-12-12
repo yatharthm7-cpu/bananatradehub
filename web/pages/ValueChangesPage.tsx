@@ -65,15 +65,15 @@ export function ValueChangesPage() {
               <tr className="border-b border-[#F4D9A0]/15 text-xs uppercase tracking-wider text-[#BCA88E]">
                 <th className="py-3 px-3">Date</th>
                 <th className="py-3 px-3">Item</th>
-                <th className="py-3 px-3">Old</th>
-                <th className="py-3 px-3">New</th>
-                <th className="py-3 px-3">Delta</th>
+                <th className="py-3 px-3">Old (CC)</th>
+                <th className="py-3 px-3">New (CC)</th>
+                <th className="py-3 px-3">Change (CC)</th>
                 <th className="py-3 px-3">Reason</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#F4D9A0]/10">
               {visible.map(c => {
-                const diff = c.new_value - c.old_value;
+                const diff = Math.round((c.new_value - c.old_value) * 100) / 100;
                 const up = diff > 0;
                 const down = diff < 0;
                 const pct = c.old_value > 0 ? Math.round((diff / c.old_value) * 100) : 0;

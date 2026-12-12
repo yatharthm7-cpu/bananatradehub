@@ -66,7 +66,7 @@ export function ValuesPage() {
           <TextBlockAnimation blockColor="#F4D9A0" className="text-3xl font-black text-[#FAF3E6]">
             BoxPvP Value List
           </TextBlockAnimation>
-          <p className="mt-1 text-sm text-[#BCA88E]">Official coin valuations, demand tiers, and market trends.</p>
+          <p className="mt-1 text-sm text-[#BCA88E]">Official Compressed Coin valuations, demand tiers, and market trends.</p>
         </div>
         <div className="flex gap-1.5 rounded-full border border-[#F4D9A0]/20 bg-[#211912] p-1">
           <button
@@ -141,7 +141,11 @@ export function ValuesPage() {
               <tr className="border-b border-[#F4D9A0]/15 text-xs uppercase tracking-wider text-[#BCA88E]">
                 <th className="py-3 px-3">Item</th>
                 <th className="py-3 px-3">Category</th>
-                <th className="py-3 px-3">Value (coins)</th>
+                <th className="py-3 px-3">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="mc-ico !w-4 !h-4 gold" /> Value (Compressed Coins)
+                  </span>
+                </th>
                 <th className="py-3 px-3">Demand</th>
                 <th className="py-3 px-3">Trend</th>
                 <th className="py-3 px-3 text-right">Actions</th>
@@ -221,9 +225,10 @@ export function ValuesPage() {
                   </button>
                 </h3>
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1.5 text-2xl font-black text-[#F4D9A0] mono-num">
-                    <Coins className="h-5 w-5" />
+                  <div className="flex items-center gap-2 text-2xl font-black text-[#F4D9A0] mono-num">
+                    <span className="mc-ico gold" />
                     <span>{item.value.toLocaleString()}</span>
+                    <span className="text-xs font-semibold text-[#BCA88E]">CC</span>
                   </div>
                   <Sparkline points={item.history || [item.value]} trend={item.trend} />
                 </div>
