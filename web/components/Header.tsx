@@ -54,6 +54,7 @@ export function Header({ currentPath }: { currentPath: string }) {
               {navLink('/values', 'Value List')}
               {navLink('/changes', 'Changes')}
               {navLink('/calculator', 'Calculator')}
+              {navLink('/wfl', 'W/F/L')}
               {navLink('/trades-board', 'Trades')}
               {navLink('/middleman', 'Middleman')}
               {user && navLink('/trades', 'My Desk')}

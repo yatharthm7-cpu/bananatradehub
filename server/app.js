@@ -19,6 +19,7 @@ const routes = [
   ...require('./routes/values'),
   ...require('./routes/middleman'),
   ...require('./routes/players'),
+  ...require('./routes/wfl'),
 ];
 
 const distDir = path.join(__dirname, '..', 'dist');
@@ -37,7 +38,7 @@ const assetFallback = {
   '/banner-hero.png': 'BananaSMP_Banner.png',
 };
 
-const SPA_PATHS = new Set(['/', '/admin', '/trades', '/post', '/guide', '/verify', '/values', '/changes', '/calculator', '/trades-board', '/middleman']);
+const SPA_PATHS = new Set(['/', '/admin', '/trades', '/post', '/guide', '/verify', '/values', '/changes', '/calculator', '/trades-board', '/middleman', '/wfl']);
 
 function readStatic(route) {
   const isSpaPage = SPA_PATHS.has(route) ||

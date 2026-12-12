@@ -1,9 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowLeftRight, Plus, RotateCcw, Scale, Share2, Trash2 } from 'lucide-react';
+import { ArrowLeftRight, Download, Plus, RotateCcw, Scale, Share2, Trash2, Vote } from 'lucide-react';
 import { apiGet, peekCache } from '../api';
 import { useSession } from '../context/SessionContext';
 import { navigate } from '../router';
+import { downloadTradeSummaryPng } from '../trade-card-export';
 import type { CurrencyItem, ValueItem } from '../types';
+import { CurrencyConverter } from '../components/CurrencyConverter';
 import { TradeScale3D } from '../components/three/TradeScale3D';
 import { FlowButton } from '../components/ui/FlowButton';
 import { SpotlightCard } from '../components/ui/SpotlightCard';
@@ -291,6 +293,9 @@ export function CalculatorPage() {
         </div>
       </SpotlightCard>
 
+      {/* Quick 3-Currency Converter */}
+      <CurrencyConverter currencies={currencies} />
+
       <div className="grid gap-6 lg:grid-cols-2">
         {renderSide('You give', 'text-[#ff6b5e]', giveRows, setGiveRows, 'give')}
         {renderSide('You get', 'text-[#5fd38a]', getRows, setGetRows, 'get')}
@@ -389,6 +394,41 @@ export function CalculatorPage() {
                 navigate(`/middleman?items=${encodeURIComponent(summary)}&est=${est}`);
               }}
             />
+            <button
+              type="button"
+              onClick={() => {
+                downloadTradeSummaryPng({
+                  giveSummary: formatSideSummary(giveRows),
+                  getSummary: formatSideSummary(getRows),
+                  giveTotal,
+                  getTotal,
+                  fairness,
+                  verdict: verdictLabel,
+                  feePercent,
+                  feeTotal,
+                  compactRate: compactCur.rate,
+                  endRate: endCur.rate,
+                  baseName: baseCur.name,
+                  compactName: compactCur.name,
+                  endName: endCur.name,
+                });
+                notify('Downloaded Trade Summary PNG card!', 'success');
+              }}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#F4D9A0]/30 px-4 py-2 text-xs font-bold text-[#FAF3E6] hover:bg-[#5B4632]/40"
+            >
+              <Download className="h-3.5 w-3.5 text-[#F4D9A0]" /> Save PNG
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                const give = formatSideSummary(giveRows);
+                const get = formatSideSummary(getRows);
+                navigate(`/wfl?give=${encodeURIComponent(give)}&get=${encodeURIComponent(get)}&gt=${Math.round(giveTotal * 100) / 100}&rt=${Math.round(getTotal * 100) / 100}`);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#C8792C]/50 bg-[#C8792C]/15 px-4 py-2 text-xs font-bold text-[#F4D9A0] hover:border-[#F4D9A0]"
+            >
+              <Vote className="h-3.5 w-3.5" /> Post to W/F/L
+            </button>
             <button
               type="button"
               onClick={() => {

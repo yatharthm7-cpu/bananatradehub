@@ -194,5 +194,24 @@ for (const driver of ['SQLite', 'Turso']) {
     const unknownProfile = await h.request('/players/NotRegistered99');
     assert.equal(unknownProfile.registered, false);
     assert.equal(unknownProfile.completedTrades, 0);
+
+    // 4. Community W/F/L feed, voting, and custom item tags
+    const kit = await h.request('/admin/values', 'admin', {
+      name: 'Banana Lord Kit', category: 'Custom Kits', value: 12.5, demand: 'High', tags: 'Season 4, Full Prot V',
+    });
+    assert.ok(kit.id > 0);
+    const wfl = await h.request('/wfl', 'buyer', {
+      giveSummary: '1x Compact Compressed Coin', getSummary: '2x Elytra', giveTotal: 9, getTotal: 9, note: 'Quick deal',
+    }, 201);
+    await h.request(`/wfl/${wfl.id}/vote`, 'seller', { vote: 'win' });
+    await h.request(`/wfl/${wfl.id}/vote`, 'buyer', { vote: 'fair' });
+    await h.request(`/wfl/${wfl.id}/delete`, 'outsider', {}, 403);
+    const feed = await h.request('/wfl', 'buyer');
+    assert.equal(feed.length, 1);
+    assert.equal(feed[0].wins, 1);
+    assert.equal(feed[0].fairs, 1);
+    assert.equal(feed[0].myVote, 'fair');
+    await h.request(`/wfl/${wfl.id}/delete`, 'buyer', {});
+    assert.equal((await h.request('/wfl')).length, 0);
   });
 }

@@ -30,6 +30,7 @@ export function AdminPage() {
   const [newCat, setNewCat] = useState<ValueItem['category']>('Rare');
   const [newVal, setNewVal] = useState('');
   const [newDemand, setNewDemand] = useState<ValueItem['demand']>('Mid');
+  const [newTags, setNewTags] = useState('');
   const [newNote, setNewNote] = useState('');
   const [editValues, setEditValues] = useState<Record<number, { value: string; demand: ValueItem['demand']; note: string }>>({});
   const [mmNotes, setMmNotes] = useState<Record<number, string>>({});
@@ -217,23 +218,25 @@ export function AdminPage() {
             <form
               onSubmit={e => {
                 e.preventDefault();
-                void run('/admin/values', { name: newName, category: newCat, value: Number(newVal), demand: newDemand, note: newNote }, 'Value item added.');
+                void run('/admin/values', { name: newName, category: newCat, value: Number(newVal), demand: newDemand, tags: newTags, note: newNote }, 'Value item added.');
                 setNewName('');
                 setNewVal('');
+                setNewTags('');
                 setNewNote('');
               }}
               className="grid gap-2.5 sm:grid-cols-6 text-xs"
             >
               <input required placeholder="Item name" value={newName} onChange={e => setNewName(e.target.value)} className="sm:col-span-2 rounded-xl border border-[#F4D9A0]/20 bg-[#16110c] px-3 py-2 text-[#FAF3E6]" />
               <select value={newCat} onChange={e => setNewCat(e.target.value as ValueItem['category'])} className="rounded-xl border border-[#F4D9A0]/20 bg-[#16110c] px-3 py-2 text-[#FAF3E6]">
-                {['Rare', 'P2W', 'Gear', 'Keys', 'Books', 'PvP', 'Utility'].map(c => <option key={c}>{c}</option>)}
+                {['Rare', 'P2W', 'Custom Kits', 'Crates', 'Tags', 'Seasonal', 'Gear', 'Keys', 'Books', 'PvP', 'Utility'].map(c => <option key={c}>{c}</option>)}
               </select>
               <input required type="number" min={0.01} step="any" placeholder="Compressed Coins" value={newVal} onChange={e => setNewVal(e.target.value)} className="mono-num rounded-xl border border-[#F4D9A0]/20 bg-[#16110c] px-3 py-2 text-[#FAF3E6]" />
               <select value={newDemand} onChange={e => setNewDemand(e.target.value as ValueItem['demand'])} className="rounded-xl border border-[#F4D9A0]/20 bg-[#16110c] px-3 py-2 text-[#FAF3E6]">
                 {['High', 'Mid', 'Low'].map(d => <option key={d}>{d}</option>)}
               </select>
               <button type="submit" className="rounded-xl bg-[#F4D9A0] px-4 py-2 font-bold text-[#1a120b]">Add Item</button>
-              <input placeholder="Optional note for Value Changes log" value={newNote} onChange={e => setNewNote(e.target.value)} className="sm:col-span-6 rounded-xl border border-[#F4D9A0]/20 bg-[#16110c] px-3 py-2 text-[#FAF3E6]" />
+              <input placeholder="Custom tags / enchants (comma-separated, e.g. Sharp V, Season 4)" value={newTags} onChange={e => setNewTags(e.target.value)} className="sm:col-span-3 rounded-xl border border-[#F4D9A0]/20 bg-[#16110c] px-3 py-2 text-[#FAF3E6]" />
+              <input placeholder="Optional note for Value Changes log" value={newNote} onChange={e => setNewNote(e.target.value)} className="sm:col-span-3 rounded-xl border border-[#F4D9A0]/20 bg-[#16110c] px-3 py-2 text-[#FAF3E6]" />
             </form>
           </SpotlightCard>
 

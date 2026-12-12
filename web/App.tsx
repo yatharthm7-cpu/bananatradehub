@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Copy, ExternalLink, Gamepad2, MessageSquare, Server, ShoppingBag } from 'lucide-react';
+import { apiGet } from './api';
 import { OFFICIAL_LINKS } from './constants';
 import { SessionProvider, useSession } from './context/SessionContext';
 import { useRoute } from './router';
@@ -9,6 +10,7 @@ import { ValuesPage } from './pages/ValuesPage';
 import { ValueDetailPage } from './pages/ValueDetailPage';
 import { ValueChangesPage } from './pages/ValueChangesPage';
 import { CalculatorPage } from './pages/CalculatorPage';
+import { WflPage } from './pages/WflPage';
 import { TradesBoardPage } from './pages/TradesBoardPage';
 import { MiddlemanPage } from './pages/MiddlemanPage';
 import { MiddlemanRoomPage } from './pages/MiddlemanRoomPage';
@@ -23,6 +25,14 @@ import { AdminPage } from './pages/AdminPage';
 
 function FooterBar() {
   const { notify } = useSession();
+  const [status, setStatus] = useState<{ online: boolean; players: number; max: number } | null>(null);
+
+  useEffect(() => {
+    apiGet<{ online: boolean; players: number; max: number }>('/server-status')
+      .then(setStatus)
+      .catch(() => {});
+  }, []);
+
   const copyIp = () => {
     navigator.clipboard?.writeText(OFFICIAL_LINKS.serverIp)
       .then(() => notify(`Copied ${OFFICIAL_LINKS.serverIp} to clipboard!`, 'success'))
@@ -41,6 +51,12 @@ function FooterBar() {
             <div>
               <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#C8792C]">
                 <Server className="h-3.5 w-3.5" /> Server IP
+                {status?.online && (
+                  <span className="mono-num ml-1 inline-flex items-center gap-1 rounded-full bg-[#5fd38a]/15 px-1.5 py-0.5 text-[10px] text-[#5fd38a]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#5fd38a]" />
+                    {status.players.toLocaleString()} online
+                  </span>
+                )}
               </div>
               <div className="mt-0.5 text-sm font-bold text-[#F4D9A0]">{OFFICIAL_LINKS.serverIp}</div>
             </div>
@@ -120,6 +136,7 @@ function RouterView() {
   else if (pathname === '/values') page = <ValuesPage />;
   else if (pathname === '/changes') page = <ValueChangesPage />;
   else if (pathname === '/calculator') page = <CalculatorPage />;
+  else if (pathname === '/wfl') page = <WflPage />;
   else if (pathname === '/trades-board') page = <TradesBoardPage />;
   else if (pathname === '/middleman') page = <MiddlemanPage />;
   else if (pathname === '/post') page = <PostListingPage />;

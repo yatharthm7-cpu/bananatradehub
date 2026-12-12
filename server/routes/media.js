@@ -3,6 +3,7 @@ const { fail, sendImage } = require('../http');
 const { allListings, allTrades } = require('../services');
 
 const isParticipant = (user, trade) => user && trade && (user.role === 'admin' || [trade.seller_id, trade.buyer_id].includes(user.id));
+const serverStatusCache = { expires: 0, data: { host: 'play.bananasmp.net', online: false, players: 0, max: 0 } };
 
 module.exports = [
   {
@@ -53,6 +54,35 @@ module.exports = [
       const participant = user && await db.prepare('SELECT id FROM trades WHERE listing_id=? AND buyer_id=?').get(id, user.id);
       if (!publicListing && !(user && (user.role === 'admin' || user.id === listing.seller_id || participant))) fail(404, 'Screenshot not found.');
       sendImage(ctx.res, (await db.prepare('SELECT image FROM listing_proofs WHERE listing_id=?').get(id)).image);
+    },
+  },
+  {
+    method: 'GET', path: '/api/server-status', session: false,
+    async handle(ctx) {
+      const now = Date.now();
+      if (serverStatusCache.expires > now) return ctx.json(serverStatusCache.data);
+      try {
+        const res = await fetch('https://api.mcsrvstat.us/3/play.bananasmp.net', {
+          headers: { 'User-Agent': 'BananaSMPTradingHub/2.0' },
+          signal: AbortSignal.timeout(4000),
+        });
+        if (!res.ok) throw new Error('status');
+        const payload = await res.json();
+        const data = {
+          host: 'play.bananasmp.net',
+          online: Boolean(payload?.online),
+          players: Number(payload?.players?.online || 0),
+          max: Number(payload?.players?.max || 0),
+        };
+        serverStatusCache.data = data;
+        serverStatusCache.expires = now + 60_000;
+        return ctx.json(data);
+      } catch {
+        const fallback = { host: 'play.bananasmp.net', online: false, players: 0, max: 0 };
+        serverStatusCache.data = fallback;
+        serverStatusCache.expires = now + 30_000;
+        return ctx.json(fallback);
+      }
     },
   },
   {

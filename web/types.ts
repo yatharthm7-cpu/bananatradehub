@@ -241,11 +241,28 @@ export interface AdminDashboardPayload {
 export interface ValueItem {
   id: number;
   name: string;
-  category: 'Rare' | 'P2W' | 'Gear' | 'Keys' | 'Books' | 'PvP' | 'Utility';
+  category: 'Rare' | 'P2W' | 'Gear' | 'Keys' | 'Books' | 'PvP' | 'Utility' | 'Custom Kits' | 'Crates' | 'Tags' | 'Seasonal';
   value: number;
   demand: 'High' | 'Mid' | 'Low';
   trend: 'up' | 'down' | 'stable';
+  tags?: string;
   updated: number;
+}
+
+export interface WflPost {
+  id: number;
+  author_id: number;
+  author_ign: string;
+  give_summary: string;
+  get_summary: string;
+  give_total: number;
+  get_total: number;
+  note: string;
+  wins: number;
+  fairs: number;
+  losses: number;
+  myVote: 'win' | 'fair' | 'loss' | null;
+  created: number;
 }
 
 export interface CurrencyItem {

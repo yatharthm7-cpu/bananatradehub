@@ -8,6 +8,7 @@ import {
   Scale,
   ShieldCheck,
   TrendingUp,
+  Vote,
   X,
 } from 'lucide-react';
 import { navigate } from '../../router';
@@ -28,6 +29,7 @@ export function CircularNavigation({ open, isAdmin, onClose, returnFocusRef }: C
     { label: 'Value List', to: '/values', icon: Coins },
     { label: 'Changes', to: '/changes', icon: TrendingUp },
     { label: 'Calculator', to: '/calculator', icon: Calculator },
+    { label: 'W / F / L', to: '/wfl', icon: Vote },
     { label: 'Trade Board', to: '/trades-board', icon: ArrowLeftRight },
     { label: 'Middleman', to: '/middleman', icon: Scale },
     { label: 'Post Trade', to: '/post', icon: PlusCircle },

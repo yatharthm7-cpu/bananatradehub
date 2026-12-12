@@ -17,6 +17,7 @@
     { "source": "/trades-board", "destination": "/index.html" },
     { "source": "/middleman", "destination": "/index.html" },
     { "source": "/middleman/:id", "destination": "/index.html" },
+    { "source": "/wfl", "destination": "/index.html" },
     { "source": "/player/:ign", "destination": "/index.html" },
     { "source": "/admin", "destination": "/index.html" },
     { "source": "/trades", "destination": "/index.html" },

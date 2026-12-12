@@ -200,6 +200,25 @@ const schema = `
       icon_kind TEXT NOT NULL DEFAULT 'gold',
       sort_order INTEGER NOT NULL DEFAULT 0
     );
+    CREATE TABLE IF NOT EXISTS wfl_posts (
+      id INTEGER PRIMARY KEY,
+      author_id INTEGER NOT NULL REFERENCES users(id),
+      author_ign TEXT NOT NULL,
+      give_summary TEXT NOT NULL,
+      get_summary TEXT NOT NULL,
+      give_total REAL NOT NULL DEFAULT 0,
+      get_total REAL NOT NULL DEFAULT 0,
+      note TEXT NOT NULL DEFAULT '',
+      created INTEGER NOT NULL DEFAULT (unixepoch())
+    );
+    CREATE INDEX IF NOT EXISTS wfl_posts_created ON wfl_posts(id DESC);
+    CREATE TABLE IF NOT EXISTS wfl_votes (
+      post_id INTEGER NOT NULL REFERENCES wfl_posts(id) ON DELETE CASCADE,
+      user_id INTEGER NOT NULL REFERENCES users(id),
+      vote TEXT NOT NULL,
+      created INTEGER NOT NULL DEFAULT (unixepoch()),
+      PRIMARY KEY(post_id, user_id)
+    );
   `;
 
 // Additive, repeat-safe column migrations: [table, column, definition].
@@ -212,6 +231,7 @@ const columns = [
   ['trades', 'updated_at', 'INTEGER NOT NULL DEFAULT 0'],
   ['middleman_requests', 'counterpart_confirmed', 'INTEGER NOT NULL DEFAULT 0'],
   ['middleman_requests', 'items_held', 'INTEGER NOT NULL DEFAULT 0'],
+  ['value_items', 'tags', "TEXT NOT NULL DEFAULT ''"],
 ];
 
 function openDatabase(file = path.join(__dirname, '..', 'data', 'marketplace.sqlite')) {

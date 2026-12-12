@@ -4,7 +4,7 @@ const { transaction } = require('../db');
 const { ensureDefaultValues, ensureDefaultCurrencies } = require('../seed-values');
 const { publicListings } = require('../services');
 
-const CATEGORIES = new Set(['Rare', 'P2W', 'Gear', 'Keys', 'Books', 'PvP', 'Utility']);
+const CATEGORIES = new Set(['Rare', 'P2W', 'Gear', 'Keys', 'Books', 'PvP', 'Utility', 'Custom Kits', 'Crates', 'Tags', 'Seasonal']);
 const DEMANDS = new Set(['High', 'Mid', 'Low']);
 
 module.exports = [
@@ -174,6 +174,7 @@ module.exports = [
       if (!DEMANDS.has(body.demand)) fail(400, 'Choose High, Mid, or Low demand.');
       const value = Math.round(Number(body.value) * 100) / 100;
       if (!Number.isFinite(value) || value < 0.01 || value > 100_000_000) fail(400, 'Value must be between 0.01 and 100,000,000 Compressed Coins.');
+      const tags = field(body.tags ?? '', 'Enchantment / item tags', 0, 200);
       const note = field(body.note ?? '', 'Update note', 0, 240);
 
       let savedId;
@@ -185,8 +186,8 @@ module.exports = [
           if (!existing) fail(404, 'Value item not found.');
           const trend = value === existing.value ? existing.trend : value > existing.value ? 'up' : 'down';
           try {
-            await db.prepare('UPDATE value_items SET name=?, category=?, value=?, demand=?, trend=?, updated=unixepoch() WHERE id=?')
-              .run(name, body.category, value, body.demand, trend, id);
+            await db.prepare('UPDATE value_items SET name=?, category=?, value=?, demand=?, trend=?, tags=?, updated=unixepoch() WHERE id=?')
+              .run(name, body.category, value, body.demand, trend, tags, id);
           } catch {
             fail(409, 'An item with that name already exists.');
           }
@@ -215,8 +216,8 @@ module.exports = [
         } else {
           let inserted;
           try {
-            inserted = await db.prepare("INSERT INTO value_items(name,category,value,demand,trend) VALUES(?,?,?,?,'stable')")
-              .run(name, body.category, value, body.demand);
+            inserted = await db.prepare("INSERT INTO value_items(name,category,value,demand,trend,tags) VALUES(?,?,?,?,'stable',?)")
+              .run(name, body.category, value, body.demand, tags);
           } catch {
             fail(409, 'An item with that name already exists.');
           }

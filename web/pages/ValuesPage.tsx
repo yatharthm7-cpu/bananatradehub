@@ -3,7 +3,8 @@ import { Bell, Calculator, Coins, LayoutGrid, Search, Table2 } from 'lucide-reac
 import { apiGet, apiPost, peekCache } from '../api';
 import { useSession } from '../context/SessionContext';
 import { navigate } from '../router';
-import type { ValueItem } from '../types';
+import type { CurrencyItem, ValueItem } from '../types';
+import { CurrencyConverter } from '../components/CurrencyConverter';
 import { CardTilt3D } from '../components/three/CardTilt3D';
 import { Sparkline } from '../components/ui/Sparkline';
 import { SpotlightCard } from '../components/ui/SpotlightCard';
@@ -14,7 +15,9 @@ type EnrichedValueItem = ValueItem & { history?: number[] };
 export function ValuesPage() {
   const { session, notify } = useSession();
   const cached = peekCache<{ items: EnrichedValueItem[]; watchedIds?: number[] }>('/values');
+  const cachedCur = peekCache<{ currencies: CurrencyItem[] }>('/currencies');
   const [items, setItems] = useState<EnrichedValueItem[]>(cached?.items || []);
+  const [currencies, setCurrencies] = useState<CurrencyItem[]>(cachedCur?.currencies || []);
   const [watchedIds, setWatchedIds] = useState<number[]>(cached?.watchedIds || []);
   const [loading, setLoading] = useState(!cached);
   const [query, setQuery] = useState('');
@@ -30,6 +33,9 @@ export function ValuesPage() {
       })
       .catch(() => {})
       .finally(() => setLoading(false));
+    apiGet<{ currencies: CurrencyItem[] }>('/currencies')
+      .then(d => setCurrencies(d.currencies))
+      .catch(() => {});
   }, [session?.user?.id]);
 
   const toggleWatch = async (item: EnrichedValueItem) => {
@@ -54,7 +60,7 @@ export function ValuesPage() {
     return items.filter(i => {
       if (category !== 'All' && i.category !== category) return false;
       if (demand !== 'All' && i.demand !== demand) return false;
-      if (q && !i.name.toLowerCase().includes(q) && !i.category.toLowerCase().includes(q)) return false;
+      if (q && !`${i.name} ${i.category} ${i.tags || ''}`.toLowerCase().includes(q)) return false;
       return true;
     });
   }, [items, query, category, demand]);
@@ -89,6 +95,8 @@ export function ValuesPage() {
           </button>
         </div>
       </div>
+
+      <CurrencyConverter currencies={currencies} />
 
       <SpotlightCard className="p-4 grid gap-3 sm:grid-cols-12">
         <label className="relative sm:col-span-5">
@@ -158,9 +166,26 @@ export function ValuesPage() {
                     <button type="button" onClick={() => navigate(`/values/${item.id}`)} className="text-left hover:text-[#F4D9A0] hover:underline">
                       {item.name}
                     </button>
+                    {item.tags && (
+                      <div className="mt-1 flex flex-wrap gap-1">
+                        {item.tags.split(',').map(t => t.trim()).filter(Boolean).map(tag => (
+                          <span key={tag} className="rounded bg-[#5B4632]/40 px-1.5 py-0.5 text-[10px] font-medium text-[#E6D5BC]">{tag}</span>
+                        ))}
+                      </div>
+                    )}
                   </td>
                   <td className="py-3 px-3 text-xs text-[#BCA88E]">{item.category}</td>
-                  <td className="mono-num py-3 px-3 font-extrabold text-[#F4D9A0]">{item.value.toLocaleString()}</td>
+                  <td
+                    className="mono-num py-3 px-3 font-extrabold text-[#F4D9A0]"
+                    title={currencies.length >= 3 ? `${(item.value / currencies[1].rate).toFixed(2)} ${currencies[1].name} · ${(item.value / currencies[2].rate).toFixed(2)} ${currencies[2].name}` : undefined}
+                  >
+                    <div>{item.value.toLocaleString()} CC</div>
+                    {currencies.length >= 3 && (
+                      <div className="text-[10px] font-normal text-[#BCA88E]">
+                        {(item.value / currencies[1].rate).toFixed(2)} Compact · {(item.value / currencies[2].rate).toFixed(2)} End
+                      </div>
+                    )}
+                  </td>
                   <td className="py-3 px-3">
                     <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
                       item.demand === 'High'
