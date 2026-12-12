@@ -1,5 +1,5 @@
 node_modules/
-website/dist/
+dist/
 .env
 data/
 *.log

@@ -3,8 +3,8 @@ const assert = require('node:assert/strict');
 const { once } = require('node:events');
 const { createHash, randomBytes } = require('node:crypto');
 const sharp = require('sharp');
-const { openDatabase, openHostedDatabase } = require('../website/db');
-const { createServer } = require('../website/server');
+const { openDatabase, openHostedDatabase } = require('../server/db');
+const { createServer } = require('../server/app');
 
 async function fixture(t, driver) {
   const db = driver === 'SQLite' ? openDatabase(':memory:') : await openHostedDatabase({ client: require('@libsql/client').createClient({ url: 'file::memory:' }) });

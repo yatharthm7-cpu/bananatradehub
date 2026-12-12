@@ -7,7 +7,7 @@ const { DatabaseSync } = require('node:sqlite');
 async function verifyMigration(file, driver) {
   const assert = require('node:assert/strict');
   const { pathToFileURL } = require('node:url');
-  const { openDatabase, openHostedDatabase } = require(require('node:path').join(process.cwd(), 'website', 'db'));
+  const { openDatabase, openHostedDatabase } = require(require('node:path').join(process.cwd(), 'server', 'db'));
   for (let attempt = 0; attempt < 2; attempt++) {
     const db = driver === 'SQLite' ? openDatabase(file) : await openHostedDatabase({ client: require('@libsql/client').createClient({ url: pathToFileURL(file).href }) });
     try {

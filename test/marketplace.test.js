@@ -2,8 +2,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { once } = require('node:events');
 const sharp = require('sharp');
-const { openDatabase, openHostedDatabase } = require('../website/db');
-const { createServer } = require('../website/server');
+const { openDatabase, openHostedDatabase } = require('../server/db');
+const { createServer } = require('../server/app');
 
 async function exerciseMarketplace(t, driver) {
   const secure = driver === 'Turso client';
@@ -53,7 +53,7 @@ async function exerciseMarketplace(t, driver) {
     assert.equal((await finish('banana_oauth=' + '0'.repeat(64))).status, 403);
     const response = await finish(start.cookie);
     assert.equal(/; Secure(?:;|$)/.test(response.headers.get('set-cookie')), secure);
-    assert.equal(response.headers.get('location'), name === 'admin' ? '/admin#discord=linked' : '/#desk?discord=linked');
+    assert.equal(response.headers.get('location'), name === 'admin' ? '/admin?discord=linked' : '/trades?discord=linked');
     assert.equal((await finish(start.cookie)).status, 403);
     const cookie = response.headers.get('set-cookie').split(';')[0];
     const { user, discord: profile } = (await request('/session', { cookie })).payload;

@@ -2,9 +2,9 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { once } = require('node:events');
 const sharp = require('sharp');
-const { createMinecraftSkins } = require('../website/minecraft-skins');
-const { createServer } = require('../website/server');
-const { openDatabase } = require('../website/db');
+const { createMinecraftSkins } = require('../server/minecraft-skins');
+const { createServer } = require('../server/app');
+const { openDatabase } = require('../server/db');
 
 const uuid = '069a79f444e94726a5befca90e38aaf5';
 const profile = () => new Response(JSON.stringify({ id: uuid, name: 'Notch' }));

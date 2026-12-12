@@ -1,7 +1,7 @@
 const { waitUntil } = require('@vercel/functions');
-const { openHostedDatabase } = require('../website/db');
-const { configuredDiscord } = require('../website/discord');
-const { createHandler } = require('../website/server');
+const { openHostedDatabase } = require('../server/db');
+const { configuredDiscord } = require('../server/discord');
+const { createHandler } = require('../server/app');
 
 let application;
 async function initialize() {

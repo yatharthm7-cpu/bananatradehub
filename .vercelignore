@@ -1,7 +1,8 @@
-.env
-.env.*
-data/
 node_modules/
-website/dist/
-.test-setup-*/
-*.log
+.git/
+.env
+data/
+.backup/
+test/
+docs/
+web/
