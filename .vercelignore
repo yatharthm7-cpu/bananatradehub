@@ -1,8 +1,12 @@
 node_modules/
 .git/
 .env
+.env.*
 data/
+dist/
+website/dist/
 .backup/
 test/
 docs/
-web/
+.test-setup-*/
+*.log

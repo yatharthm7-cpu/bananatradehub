@@ -1,11 +1,21 @@
-// Copies static entry HTML and brand assets into dist/ for local serving and Vercel outputDirectory.
+// Copies static entry HTML and brand assets into dist/ and mirrors to website/dist/
+// so both new (dist/) and legacy (website/dist/) Vercel outputDirectory settings work.
 const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.join(__dirname, '..');
 const dist = path.join(root, 'dist');
+const legacyDist = path.join(root, 'website', 'dist');
 fs.mkdirSync(dist, { recursive: true });
+fs.mkdirSync(legacyDist, { recursive: true });
 
 fs.copyFileSync(path.join(root, 'web', 'index.html'), path.join(dist, 'index.html'));
 fs.copyFileSync(path.join(root, 'assets', 'BananaSMP_Icon.png'), path.join(dist, 'logo.png'));
 fs.copyFileSync(path.join(root, 'assets', 'BananaSMP_Banner.png'), path.join(dist, 'banner.png'));
+
+for (const name of fs.readdirSync(dist)) {
+  const src = path.join(dist, name);
+  if (fs.statSync(src).isFile()) {
+    fs.copyFileSync(src, path.join(legacyDist, name));
+  }
+}

@@ -56,7 +56,7 @@ module.exports = [
     },
   },
   {
-    method: 'GET', path: '/api/feed-retry', session: false,
+    method: 'GET', path: /^\/api\/(feed-retry|delivery-retry)$/, session: false,
     async handle(ctx) {
       const { cronSecret, flushAllQueues } = ctx.app;
       if (!cronSecret || ctx.req.headers.authorization !== 'Bearer ' + cronSecret) fail(403, 'Forbidden.');

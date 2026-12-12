@@ -7,6 +7,7 @@
     "test": "node --test",
     "typecheck": "tsc --noEmit",
     "web:build": "tsc --noEmit && esbuild web/main.tsx --bundle --minify --sourcemap --target=es2022 --outfile=dist/app.js && tailwindcss -i web/styles.css -o dist/styles.css --minify && node server/copy-assets.js",
+    "web:build:vercel": "npm run web:build",
     "web": "npm run web:build && node server/app.js",
     "start": "node server/app.js"
   },
