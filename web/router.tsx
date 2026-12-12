@@ -15,18 +15,29 @@ export function navigate(to: string, replace = false): void {
 export function useRoute(): string {
   const [path, setPath] = useState(getPath);
   useEffect(() => {
-    // Support legacy hash links from older Discord embeds (e.g., /#market?listing=5, /#desk)
-    const hash = window.location.hash;
-    if (hash.startsWith('#market?listing=')) {
-      const id = hash.split('=')[1];
-      if (/^\d+$/.test(id || '')) navigate(`/listing/${id}`, true);
-    } else if (hash.startsWith('#desk')) {
-      const search = hash.includes('?') ? '?' + hash.split('?')[1] : '';
-      navigate(`/trades${search}`, true);
-    }
+    const mapHash = () => {
+      const hash = window.location.hash;
+      if (hash.startsWith('#market?listing=')) {
+        const id = hash.split('=')[1];
+        if (/^\d+$/.test(id || '')) navigate(`/listing/${id}`, true);
+      } else if (hash.startsWith('#desk')) {
+        const search = hash.includes('?') ? '?' + hash.split('?')[1] : '';
+        navigate(`/trades${search}`, true);
+      } else if (hash === '#home') navigate('/', true);
+      else if (hash === '#values') navigate('/values', true);
+      else if (hash === '#changes') navigate('/changes', true);
+      else if (hash === '#calc') navigate('/calculator', true);
+      else if (hash === '#trades') navigate('/trades-board', true);
+      else if (hash === '#middleman') navigate('/middleman', true);
+    };
+    mapHash();
     const onPop = () => setPath(getPath());
     window.addEventListener('popstate', onPop);
-    return () => window.removeEventListener('popstate', onPop);
+    window.addEventListener('hashchange', mapHash);
+    return () => {
+      window.removeEventListener('popstate', onPop);
+      window.removeEventListener('hashchange', mapHash);
+    };
   }, []);
   return path;
 }

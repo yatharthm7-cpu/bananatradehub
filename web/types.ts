@@ -235,4 +235,52 @@ export interface AdminDashboardPayload {
     dm: Array<{ id: number; event_key: string; trade_id: number | null; state: string; attempts: number; next_attempt: number; last_error: string | null; created: number }>;
     feed: Array<{ listing_id: number; delivered: number; retry_at: number }>;
   };
+  middlemanRequests: MiddlemanRequest[];
+}
+
+export interface ValueItem {
+  id: number;
+  name: string;
+  category: 'Rare' | 'P2W' | 'Gear' | 'Keys' | 'Books' | 'PvP' | 'Utility';
+  value: number;
+  demand: 'High' | 'Mid' | 'Low';
+  trend: 'up' | 'down' | 'stable';
+  updated: number;
+}
+
+export interface ValueChange {
+  id: number;
+  item_id: number | null;
+  item_name: string;
+  old_value: number;
+  new_value: number;
+  note: string;
+  actor: number | null;
+  created: number;
+}
+
+export interface HubStats {
+  itemsValued: number;
+  completedTrades: number;
+  openListings: number;
+  completedMiddleman: number;
+  middlemanFeePercent: number;
+}
+
+export interface MiddlemanRequest {
+  id: number;
+  requester_id: number;
+  requester_ign: string;
+  counterpart_ign: string;
+  trade_id: number | null;
+  items_summary: string;
+  estimated_value: number;
+  fee_payer: 'split' | 'requester' | 'counterpart';
+  notes: string;
+  status: 'pending' | 'claimed' | 'completed' | 'cancelled';
+  assigned_admin: number | null;
+  admin_ign: string | null;
+  resolution_note: string | null;
+  created: number;
+  updated: number;
 }

@@ -13,6 +13,13 @@ A modern, staff-reviewed Rare & P2W Minecraft item marketplace for BananaSMP, fe
 
 ## Features
 
+- **BoxPvP Hub Sections**:
+  - **Home** (`/`) with interactive Three.js 3D relic showcase (`HeroVoxelScene`), live DB stats (`/api/hub-stats`), trending value changes, and live Trade Board preview.
+  - **Value List** (`/values`) with searchable, filterable BoxPvP coin valuations, demand tiers, trends, and 3D Card / Table view toggle.
+  - **Value Changes** (`/changes`) tracking historical coin updates and staff notes.
+  - **Trade Calculator** (`/calculator`) with live 3D Balance Scale (`TradeScale3D`), Win/Fair/Loss verdict, and 5% Middleman fee estimation.
+  - **Trade Board** (`/trades-board`) showing staff-reviewed open listings in Table or 3D Card Grid view.
+  - **Middleman** (`/middleman`) for submitting and tracking staff-coordinated middleman requests (5% fee).
 - **Discord-only Sign-In & Eligibility**: Single-use OAuth state/nonce, `HttpOnly` SHA-256 session cookies, live guild/role/timeout checks, and admin allowlist.
 - **Public Java Skins**: Same-origin bounded/cached `/api/minecraft/:ign/avatar` and `/api/minecraft/:ign/body` routes with official BananaSMP logo fallback.
 - **Listings & Nine-Slot Rule**: Rare and P2W items only, compulsory 320×180+ WebP/PNG/JPEG screenshots (metadata stripped), staff review queue, and transactional 9-slot limit.

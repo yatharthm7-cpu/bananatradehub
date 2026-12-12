@@ -11,6 +11,10 @@ module.exports = [
       const dmOutbox = await db.prepare(`SELECT id, event_key, trade_id, state, attempts, next_attempt, last_error, created
         FROM dm_outbox ORDER BY id DESC LIMIT 40`).all();
       const feedOutbox = await db.prepare('SELECT listing_id, delivered, retry_at FROM listing_feed ORDER BY listing_id DESC LIMIT 40').all();
+      const middlemanRequests = await db.prepare(
+        `SELECT m.*, a.ign AS admin_ign FROM middleman_requests m
+         LEFT JOIN users a ON a.id=m.assigned_admin ORDER BY m.id DESC LIMIT 60`,
+      ).all();
       ctx.json({
         listings: await db.prepare(allListings + ' ORDER BY l.id DESC').all(),
         trades: await db.prepare(allTrades + ' ORDER BY t.id DESC').all(),
@@ -18,6 +22,7 @@ module.exports = [
           .map(account => ({ ...account, role: adminIds.has(account.discord_id) ? 'admin' : 'member' })),
         audit: await db.prepare('SELECT a.*,u.ign FROM audit a JOIN users u ON u.id=a.actor ORDER BY a.id DESC LIMIT 100').all(),
         outbox: { dm: dmOutbox, feed: feedOutbox },
+        middlemanRequests,
       });
     },
   },

@@ -1,5 +1,15 @@
 import React, { useEffect, useRef } from 'react';
-import { Compass, PlusCircle, ShieldCheck, ShoppingBag, Sparkles, UserCheck, X, BookOpen } from 'lucide-react';
+import {
+  ArrowLeftRight,
+  Calculator,
+  Compass,
+  Coins,
+  PlusCircle,
+  Scale,
+  ShieldCheck,
+  TrendingUp,
+  X,
+} from 'lucide-react';
 import { navigate } from '../../router';
 
 interface CircularNavigationProps {
@@ -14,11 +24,13 @@ export function CircularNavigation({ open, isAdmin, onClose, returnFocusRef }: C
   const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const items = [
-    { label: 'Marketplace', to: '/', icon: ShoppingBag },
-    { label: 'Post Listing', to: '/post', icon: PlusCircle },
-    { label: 'My Trades', to: '/trades', icon: Sparkles },
-    { label: 'Verify', to: '/verify', icon: UserCheck },
-    { label: 'Trading Guide', to: '/guide', icon: BookOpen },
+    { label: 'Home', to: '/', icon: Compass },
+    { label: 'Value List', to: '/values', icon: Coins },
+    { label: 'Changes', to: '/changes', icon: TrendingUp },
+    { label: 'Calculator', to: '/calculator', icon: Calculator },
+    { label: 'Trade Board', to: '/trades-board', icon: ArrowLeftRight },
+    { label: 'Middleman', to: '/middleman', icon: Scale },
+    { label: 'Post Trade', to: '/post', icon: PlusCircle },
     ...(isAdmin ? [{ label: 'Admin', to: '/admin', icon: ShieldCheck }] : []),
   ];
 
@@ -60,23 +72,23 @@ export function CircularNavigation({ open, isAdmin, onClose, returnFocusRef }: C
 
   if (!open) return null;
 
-  const radius = typeof window !== 'undefined' && window.innerWidth < 640 ? 118 : 162;
+  const radius = typeof window !== 'undefined' && window.innerWidth < 640 ? 124 : 172;
 
   return (
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Explore BananaSMP Trading Hub"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#050509]/85 backdrop-blur-xl p-4"
+      aria-label="Explore BananaSMP Hub"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#090805]/88 backdrop-blur-xl p-4"
       onClick={event => { if (event.target === event.currentTarget) onClose(); }}
     >
-      <div className="relative flex items-center justify-center" style={{ width: radius * 2 + 120, height: radius * 2 + 120 }}>
+      <div className="relative flex items-center justify-center" style={{ width: radius * 2 + 128, height: radius * 2 + 128 }}>
         <div
-          className="pointer-events-none absolute inset-6 rounded-full border border-[#b968ff]/25 shadow-[0_0_90px_rgba(185,104,255,0.2)]"
+          className="pointer-events-none absolute inset-6 rounded-full border border-[#ffd426]/25 shadow-[0_0_90px_rgba(255,212,38,0.18)]"
           aria-hidden="true"
         />
         <div
-          className="pointer-events-none absolute inset-16 rounded-full border border-dashed border-white/10"
+          className="pointer-events-none absolute inset-16 rounded-full border border-dashed border-[#ffd426]/15"
           aria-hidden="true"
         />
 
@@ -85,10 +97,10 @@ export function CircularNavigation({ open, isAdmin, onClose, returnFocusRef }: C
           type="button"
           onClick={onClose}
           aria-label="Close explore menu"
-          className="z-10 flex h-20 w-20 flex-col items-center justify-center rounded-full border border-[#b968ff]/60 bg-gradient-to-br from-[#b968ff]/25 to-[#ff5db1]/25 text-white shadow-[0_0_40px_rgba(185,104,255,0.45)] transition hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b968ff]"
+          className="z-10 flex h-20 w-20 flex-col items-center justify-center rounded-full border border-[#ffd426]/65 bg-gradient-to-br from-[#ffd426]/25 to-[#ffae00]/20 text-[#fff6cf] shadow-[0_0_40px_rgba(255,212,38,0.35)] transition hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffd426]"
         >
           <X className="h-5 w-5" />
-          <span className="mt-0.5 text-[10px] font-semibold uppercase tracking-widest text-[#e5d5ff]">Close</span>
+          <span className="mt-0.5 text-[10px] font-bold uppercase tracking-widest text-[#ffd426]">Close</span>
         </button>
 
         {items.map((item, idx) => {
@@ -103,16 +115,16 @@ export function CircularNavigation({ open, isAdmin, onClose, returnFocusRef }: C
               type="button"
               onClick={() => { onClose(); navigate(item.to); }}
               style={{ transform: `translate(${x}px, ${y}px)` }}
-              className="group absolute flex w-24 flex-col items-center gap-1.5 rounded-2xl border border-white/10 bg-[#12111d]/95 px-2.5 py-3 text-center text-xs font-medium text-white shadow-xl transition hover:border-[#b968ff]/60 hover:bg-[#1b182c] focus-visible:outline-2 focus-visible:outline-[#b968ff]"
+              className="group absolute flex w-24 flex-col items-center gap-1.5 rounded-2xl border border-[#ffd426]/20 bg-[#17150f]/95 px-2.5 py-2.5 text-center text-xs font-semibold text-[#f4efdc] shadow-xl transition hover:border-[#ffd426] hover:bg-[#231f14] focus-visible:outline-2 focus-visible:outline-[#ffd426]"
             >
-              <Icon className="h-4 w-4 text-[#c884ff] transition group-hover:text-[#ff70c0]" aria-hidden="true" />
+              <Icon className="h-4 w-4 text-[#ffd426] transition group-hover:scale-110" aria-hidden="true" />
               <span className="leading-tight">{item.label}</span>
             </button>
           );
         })}
 
-        <div className="pointer-events-none absolute -bottom-2 flex items-center gap-1.5 text-xs text-[#9b95ad]">
-          <Compass className="h-3.5 w-3.5 text-[#b968ff]" />
+        <div className="pointer-events-none absolute -bottom-2 flex items-center gap-1.5 text-xs text-[#a39c82]">
+          <Compass className="h-3.5 w-3.5 text-[#ffd426]" />
           <span>Use arrow keys or click a destination</span>
         </div>
       </div>

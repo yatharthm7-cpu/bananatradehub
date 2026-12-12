@@ -16,6 +16,8 @@ const routes = [
   ...require('./routes/trades'),
   ...require('./routes/disputes'),
   ...require('./routes/admin'),
+  ...require('./routes/values'),
+  ...require('./routes/middleman'),
 ];
 
 const distDir = path.join(__dirname, '..', 'dist');
@@ -32,9 +34,10 @@ const assetFallback = {
   '/banner.png': 'BananaSMP_Banner.png',
 };
 
+const SPA_PATHS = new Set(['/', '/admin', '/trades', '/post', '/guide', '/verify', '/values', '/changes', '/calculator', '/trades-board', '/middleman']);
+
 function readStatic(route) {
-  const isSpaPage = route === '/' || route === '/admin' || route === '/trades' || route === '/post' ||
-    route === '/guide' || route === '/verify' || /^\/trade\/\d+$/.test(route) || /^\/listing\/\d+$/.test(route);
+  const isSpaPage = SPA_PATHS.has(route) || /^\/trade\/\d+$/.test(route) || /^\/listing\/\d+$/.test(route);
   if (isSpaPage) {
     const distHtml = path.join(distDir, 'index.html');
     if (fs.existsSync(distHtml)) return ['text/html; charset=utf-8', fs.readFileSync(distHtml)];
@@ -152,7 +155,7 @@ function createHandler({
       }
 
       await requireUser();
-      const skipIgn = route === '/api/profile' || route === '/api/preferences/trade-notifications' || route.startsWith('/api/notifications/');
+      const skipIgn = matchRoute?.ignRequired === false || route === '/api/profile' || route === '/api/preferences/trade-notifications' || route.startsWith('/api/notifications/');
       if (!skipIgn && !user.ign) fail(409, 'Set your Minecraft IGN in My trades first.');
 
       if (!matchRoute) fail(404, 'Endpoint not found.');

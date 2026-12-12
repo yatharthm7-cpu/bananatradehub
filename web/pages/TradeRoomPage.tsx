@@ -121,7 +121,7 @@ export function TradeRoomPage({ tradeId }: { tradeId: number }) {
     return (
       <SpotlightCard className="p-8 text-center space-y-4">
         <h2 className="text-lg font-bold text-white">Trade room unavailable</h2>
-        <p className="text-sm text-[#9b95ad]">{loadError || 'You do not have access to this trade.'}</p>
+        <p className="text-sm text-[#a39c82]">{loadError || 'You do not have access to this trade.'}</p>
         <button type="button" onClick={() => navigate('/trades')} className="rounded-full border border-white/15 px-4 py-2 text-xs text-white">
           Back to My trades
         </button>
@@ -165,7 +165,7 @@ export function TradeRoomPage({ tradeId }: { tradeId: number }) {
         <button
           type="button"
           onClick={() => navigate('/trades')}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#b5aec8] hover:text-white"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#d9d2ba] hover:text-white"
         >
           <ArrowLeft className="h-3.5 w-3.5" /> Back to My trades
         </button>
@@ -179,7 +179,7 @@ export function TradeRoomPage({ tradeId }: { tradeId: number }) {
           <button
             type="button"
             onClick={() => void loadRoom(true)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#12111d] px-3.5 py-1.5 text-xs font-semibold text-white hover:border-[#b968ff]/60"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#12111d] px-3.5 py-1.5 text-xs font-semibold text-white hover:border-[#ffd426]/60"
           >
             <RefreshCw className="h-3.5 w-3.5" /> Refresh trade
           </button>
@@ -191,11 +191,11 @@ export function TradeRoomPage({ tradeId }: { tradeId: number }) {
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="mono-num text-xs font-bold text-[#c884ff]">Trade #{trade.id}</span>
+              <span className="mono-num text-xs font-bold text-[#ffd426]">Trade #{trade.id}</span>
               <span className="rounded-full bg-white/10 px-3 py-0.5 text-xs font-bold uppercase text-white">
                 {dispute?.status === 'open' ? 'Disputed' : trade.status}
               </span>
-              <span className="mono-num rounded-full border border-[#b968ff]/35 bg-[#b968ff]/10 px-2.5 py-0.5 text-xs text-[#e5ccff]">
+              <span className="mono-num rounded-full border border-[#ffd426]/35 bg-[#ffd426]/10 px-2.5 py-0.5 text-xs text-[#ffe57f]">
                 v{trade.version}
               </span>
             </div>
@@ -209,15 +209,15 @@ export function TradeRoomPage({ tradeId }: { tradeId: number }) {
               { role: 'Seller', ign: trade.seller },
               { role: 'Buyer', ign: trade.buyer },
             ].map(p => (
-              <div key={p.role} className="flex items-center gap-2 rounded-2xl border border-white/10 bg-[#0b0a13] px-3 py-2">
+              <div key={p.role} className="flex items-center gap-2 rounded-2xl border border-white/10 bg-[#0f0e0a] px-3 py-2">
                 <PlayerSkin ign={p.ign} view="avatar" size={30} />
                 <div>
-                  <div className="text-[10px] uppercase tracking-wider text-[#9b95ad]">{p.role}</div>
+                  <div className="text-[10px] uppercase tracking-wider text-[#a39c82]">{p.role}</div>
                   <button
                     type="button"
                     onClick={() => copyIgn(p.ign)}
                     title="Copy Minecraft IGN"
-                    className="inline-flex items-center gap-1 text-xs font-bold text-white hover:text-[#d8a6ff]"
+                    className="inline-flex items-center gap-1 text-xs font-bold text-white hover:text-[#ffd426]"
                   >
                     <span>{p.ign}</span>
                     <Copy className="h-3 w-3 opacity-60" />
@@ -241,8 +241,8 @@ export function TradeRoomPage({ tradeId }: { tradeId: number }) {
                 key={s.label}
                 className={`rounded-xl border px-3 py-2 text-xs ${
                   s.done
-                    ? 'border-[#b968ff]/45 bg-[#b968ff]/15 text-white'
-                    : 'border-white/10 bg-white/[0.02] text-[#8d86a3]'
+                    ? 'border-[#ffd426]/45 bg-[#ffd426]/15 text-white'
+                    : 'border-white/10 bg-white/[0.02] text-[#a39c82]'
                 }`}
               >
                 <div className="mono-num text-[10px] font-bold opacity-70">Step {idx + 1}</div>
@@ -255,8 +255,8 @@ export function TradeRoomPage({ tradeId }: { tradeId: number }) {
         {trade.status === 'pending' && isParticipant && (
           <div className={`rounded-2xl border px-4 py-3 text-xs font-semibold ${
             myTurn
-              ? 'border-[#ff5db1]/45 bg-[#ff5db1]/12 text-[#ffd0ea]'
-              : 'border-white/10 bg-white/[0.03] text-[#c6bfd8]'
+              ? 'border-[#ffae00]/45 bg-[#ffae00]/12 text-[#ffd0ea]'
+              : 'border-white/10 bg-white/[0.03] text-[#d9d2ba]'
           }`}>
             {myTurn
               ? 'It is your turn to respond — accept the current proposal, send a counteroffer, or decline.'
@@ -274,18 +274,18 @@ export function TradeRoomPage({ tradeId }: { tradeId: number }) {
               {snapshot?.sellerItems?.[0]?.reviewStatus || listing.reviewStatus}
             </span>
           </div>
-          <div className="rounded-2xl border border-white/10 bg-[#0b0a13] p-4 space-y-3">
+          <div className="rounded-2xl border border-white/10 bg-[#0f0e0a] p-4 space-y-3">
             <img
               src={snapshot?.sellerItems?.[0]?.screenshot || listing.screenshot}
               alt={listing.item}
-              className="h-48 w-full rounded-xl object-contain bg-[#07070b]"
+              className="h-48 w-full rounded-xl object-contain bg-[#0f0e0a]"
             />
             <div className="text-sm font-bold text-white">
               {listing.quantity} × {listing.details?.customName || listing.item}
             </div>
-            {listing.details?.rarityReason && <p className="text-xs text-[#b5aec8]">{listing.details.rarityReason}</p>}
+            {listing.details?.rarityReason && <p className="text-xs text-[#d9d2ba]">{listing.details.rarityReason}</p>}
             {snapshot?.sellerItems?.[0]?.sha256 && (
-              <p className="mono-num text-[10px] text-[#8d86a3] truncate">SHA-256: {snapshot.sellerItems[0].sha256}</p>
+              <p className="mono-num text-[10px] text-[#a39c82] truncate">SHA-256: {snapshot.sellerItems[0].sha256}</p>
             )}
           </div>
         </SpotlightCard>
@@ -305,17 +305,17 @@ export function TradeRoomPage({ tradeId }: { tradeId: number }) {
           ) : (
             <div className="space-y-3">
               {(snapshot?.buyerItems || latestProposal?.items || []).map((item, idx) => (
-                <div key={idx} className="rounded-2xl border border-white/10 bg-[#0b0a13] p-4 space-y-2">
+                <div key={idx} className="rounded-2xl border border-white/10 bg-[#0f0e0a] p-4 space-y-2">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-bold text-white">
                       {item.quantity} × {item.customName || item.item} ({item.category})
                     </span>
-                    <span className="text-[#9b95ad]">Uploaded by {item.submittedByIgn}</span>
+                    <span className="text-[#a39c82]">Uploaded by {item.submittedByIgn}</span>
                   </div>
-                  <img src={item.screenshot} alt={item.item} className="h-40 w-full rounded-xl object-contain bg-[#07070b]" />
-                  <p className="text-xs text-[#b5aec8]">{item.rarityReason}</p>
+                  <img src={item.screenshot} alt={item.item} className="h-40 w-full rounded-xl object-contain bg-[#0f0e0a]" />
+                  <p className="text-xs text-[#d9d2ba]">{item.rarityReason}</p>
                   {'sha256' in item && typeof item.sha256 === 'string' && (
-                    <p className="mono-num text-[10px] text-[#8d86a3] truncate">SHA-256: {item.sha256}</p>
+                    <p className="mono-num text-[10px] text-[#a39c82] truncate">SHA-256: {item.sha256}</p>
                   )}
                 </div>
               ))}
@@ -343,7 +343,7 @@ export function TradeRoomPage({ tradeId }: { tradeId: number }) {
               <button
                 type="button"
                 onClick={() => setShowCounter(v => !v)}
-                className="rounded-full border border-[#b968ff]/50 bg-[#b968ff]/15 px-4 py-2 text-xs font-semibold text-white hover:bg-[#b968ff]/25"
+                className="rounded-full border border-[#ffd426]/50 bg-[#ffd426]/15 px-4 py-2 text-xs font-semibold text-white hover:bg-[#ffd426]/25"
               >
                 {showCounter ? 'Hide counteroffer' : 'Counteroffer'}
               </button>
@@ -352,7 +352,7 @@ export function TradeRoomPage({ tradeId }: { tradeId: number }) {
               <button
                 type="button"
                 onClick={() => void runAction(`/trades/${trade.id}/decline`, { version: trade.version }, 'Offer declined.')}
-                className="rounded-full border border-white/15 px-4 py-2 text-xs font-semibold text-[#d4cde6] hover:bg-white/5"
+                className="rounded-full border border-white/15 px-4 py-2 text-xs font-semibold text-[#f4efdc] hover:bg-white/5"
               >
                 Decline
               </button>
@@ -392,15 +392,15 @@ export function TradeRoomPage({ tradeId }: { tradeId: number }) {
           {/* Private Exchange Arrangement */}
           <SpotlightCard className="p-6 space-y-4">
             <div className="flex items-center gap-2">
-              <CalendarClock className="h-5 w-5 text-[#c884ff]" />
+              <CalendarClock className="h-5 w-5 text-[#ffd426]" />
               <h3 className="text-base font-bold text-white">In-game exchange arrangement</h3>
             </div>
-            <p className="text-xs text-[#9b95ad]">
+            <p className="text-xs text-[#a39c82]">
               Coordinate where and when to meet on BananaSMP. Arrangements are player-reported and do not alter the agreed items.
             </p>
 
             {arrangement ? (
-              <div className="rounded-2xl border border-white/10 bg-[#0b0a13] p-4 space-y-2 text-xs">
+              <div className="rounded-2xl border border-white/10 bg-[#0f0e0a] p-4 space-y-2 text-xs">
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-white">{arrangement.location}</span>
                   <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
@@ -410,9 +410,9 @@ export function TradeRoomPage({ tradeId }: { tradeId: number }) {
                   </span>
                 </div>
                 {(arrangement.meeting_time || arrangement.timezone) && (
-                  <p className="text-[#d4cde6]">Time: {arrangement.meeting_time} {arrangement.timezone}</p>
+                  <p className="text-[#f4efdc]">Time: {arrangement.meeting_time} {arrangement.timezone}</p>
                 )}
-                {arrangement.notes && <p className="text-[#9b95ad]">{arrangement.notes}</p>}
+                {arrangement.notes && <p className="text-[#a39c82]">{arrangement.notes}</p>}
                 {!arrangement.accepted_by && arrangement.proposed_by !== userId && (
                   <button
                     type="button"
@@ -424,7 +424,7 @@ export function TradeRoomPage({ tradeId }: { tradeId: number }) {
                 )}
               </div>
             ) : (
-              <p className="text-xs text-[#8d86a3]">No meeting location proposed yet.</p>
+              <p className="text-xs text-[#a39c82]">No meeting location proposed yet.</p>
             )}
 
             <form
@@ -446,7 +446,7 @@ export function TradeRoomPage({ tradeId }: { tradeId: number }) {
                 value={arrLocation}
                 onChange={e => setArrLocation(e.target.value)}
                 placeholder="Server / warp / coordinates (e.g. /warp spawn)"
-                className="w-full rounded-xl border border-white/12 bg-[#07070b] px-3 py-2 text-xs text-white"
+                className="w-full rounded-xl border border-white/12 bg-[#0f0e0a] px-3 py-2 text-xs text-white"
               />
               <div className="grid grid-cols-2 gap-2">
                 <input
@@ -455,7 +455,7 @@ export function TradeRoomPage({ tradeId }: { tradeId: number }) {
                   value={arrTime}
                   onChange={e => setArrTime(e.target.value)}
                   placeholder="Optional time (e.g. 7:30 PM)"
-                  className="rounded-xl border border-white/12 bg-[#07070b] px-3 py-2 text-xs text-white"
+                  className="rounded-xl border border-white/12 bg-[#0f0e0a] px-3 py-2 text-xs text-white"
                 />
                 <input
                   type="text"
@@ -463,7 +463,7 @@ export function TradeRoomPage({ tradeId }: { tradeId: number }) {
                   value={arrTz}
                   onChange={e => setArrTz(e.target.value)}
                   placeholder="Timezone (e.g. UTC+5:30)"
-                  className="rounded-xl border border-white/12 bg-[#07070b] px-3 py-2 text-xs text-white"
+                  className="rounded-xl border border-white/12 bg-[#0f0e0a] px-3 py-2 text-xs text-white"
                 />
               </div>
               <input
@@ -472,11 +472,11 @@ export function TradeRoomPage({ tradeId }: { tradeId: number }) {
                 value={arrNotes}
                 onChange={e => setArrNotes(e.target.value)}
                 placeholder="Optional meeting notes"
-                className="w-full rounded-xl border border-white/12 bg-[#07070b] px-3 py-2 text-xs text-white"
+                className="w-full rounded-xl border border-white/12 bg-[#0f0e0a] px-3 py-2 text-xs text-white"
               />
               <button
                 type="submit"
-                className="rounded-full border border-[#b968ff]/50 bg-[#b968ff]/15 px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#b968ff]/25"
+                className="rounded-full border border-[#ffd426]/50 bg-[#ffd426]/15 px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#ffd426]/25"
               >
                 {arrangement ? 'Update proposal' : 'Propose arrangement'}
               </button>
@@ -492,14 +492,14 @@ export function TradeRoomPage({ tradeId }: { tradeId: number }) {
               </div>
 
               <div className="grid grid-cols-2 gap-2 text-xs">
-                <div className="rounded-xl border border-white/10 bg-[#0b0a13] p-3">
-                  <div className="text-[#9b95ad]">Seller ({trade.seller})</div>
+                <div className="rounded-xl border border-white/10 bg-[#0f0e0a] p-3">
+                  <div className="text-[#a39c82]">Seller ({trade.seller})</div>
                   <div className="mt-1 font-semibold text-white">
                     {trade.seller_done ? `Confirmed · ${formatExactTime(trade.seller_confirmed_at)}` : 'Awaiting receipt'}
                   </div>
                 </div>
-                <div className="rounded-xl border border-white/10 bg-[#0b0a13] p-3">
-                  <div className="text-[#9b95ad]">Buyer ({trade.buyer})</div>
+                <div className="rounded-xl border border-white/10 bg-[#0f0e0a] p-3">
+                  <div className="text-[#a39c82]">Buyer ({trade.buyer})</div>
                   <div className="mt-1 font-semibold text-white">
                     {trade.buyer_done ? `Confirmed · ${formatExactTime(trade.buyer_confirmed_at)}` : 'Awaiting receipt'}
                   </div>
@@ -508,7 +508,7 @@ export function TradeRoomPage({ tradeId }: { tradeId: number }) {
 
               {!myDone && cancellation?.status !== 'pending' && (
                 <div className="rounded-2xl border border-emerald-500/25 bg-emerald-950/20 p-4 space-y-3">
-                  <p className="text-xs text-[#d4cde6]">
+                  <p className="text-xs text-[#f4efdc]">
                     Expected items you should have received in Minecraft:{' '}
                     <strong className="text-white">
                       {isSeller ? trade.current_offer : `${listing.quantity} × ${listing.item}`}
@@ -539,7 +539,7 @@ export function TradeRoomPage({ tradeId }: { tradeId: number }) {
             {/* Mutual Cancellation */}
             {!trade.buyer_done && !trade.seller_done && (
               <div className="border-t border-white/10 pt-4 space-y-3">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-[#b5aec8]">Mutual cancellation</h4>
+                <h4 className="text-xs font-bold uppercase tracking-wider text-[#d9d2ba]">Mutual cancellation</h4>
                 {cancellation?.status === 'pending' ? (
                   <div className="rounded-2xl border border-amber-500/35 bg-amber-950/30 p-3.5 text-xs space-y-2">
                     <p className="text-amber-100">
@@ -599,7 +599,7 @@ export function TradeRoomPage({ tradeId }: { tradeId: number }) {
                           value={cancelReason}
                           onChange={e => setCancelReason(e.target.value)}
                           placeholder="Reason for requesting cancellation (5–500 chars)"
-                          className="w-full rounded-xl border border-white/12 bg-[#07070b] px-3 py-2 text-xs text-white"
+                          className="w-full rounded-xl border border-white/12 bg-[#0f0e0a] px-3 py-2 text-xs text-white"
                         />
                         <button type="submit" className="rounded-full border border-rose-500/40 bg-rose-500/15 px-3.5 py-1.5 text-xs font-semibold text-rose-200">
                           Send cancellation request
@@ -650,30 +650,30 @@ export function TradeRoomPage({ tradeId }: { tradeId: number }) {
                 value={disputeReason}
                 onChange={e => setDisputeReason(e.target.value)}
                 placeholder="Describe what went wrong (10–1500 chars)..."
-                className="w-full rounded-xl border border-white/12 bg-[#07070b] p-3 text-xs text-white"
+                className="w-full rounded-xl border border-white/12 bg-[#0f0e0a] p-3 text-xs text-white"
               />
-              <button type="submit" className="rounded-full bg-amber-500 px-4 py-2 text-xs font-bold text-[#07070b]">
+              <button type="submit" className="rounded-full bg-amber-500 px-4 py-2 text-xs font-bold text-[#0f0e0a]">
                 Submit dispute
               </button>
             </form>
           )}
 
           {dispute && (
-            <div className="space-y-3 rounded-2xl border border-amber-500/30 bg-[#0b0a13] p-4 text-xs">
+            <div className="space-y-3 rounded-2xl border border-amber-500/30 bg-[#0f0e0a] p-4 text-xs">
               <div className="flex items-center justify-between">
                 <span className="font-bold uppercase text-amber-300">Dispute {dispute.status}</span>
                 {dispute.decision && <span className="font-semibold text-white">Decision: {dispute.decision}</span>}
               </div>
-              <p className="text-[#d4cde6]">{dispute.reason}</p>
+              <p className="text-[#f4efdc]">{dispute.reason}</p>
               {dispute.resolution && <p className="text-emerald-300">Staff notes: {dispute.resolution}</p>}
 
               {disputeEvidence.length > 0 && (
                 <div className="space-y-1.5 border-t border-white/10 pt-2">
                   {disputeEvidence.map(ev => (
-                    <div key={ev.id} className="text-[#c6bfd8]">
+                    <div key={ev.id} className="text-[#d9d2ba]">
                       <strong>{ev.ign}:</strong> {ev.note}{' '}
                       {ev.url && (
-                        <a href={ev.url} target="_blank" rel="noreferrer" className="text-[#c884ff] underline">
+                        <a href={ev.url} target="_blank" rel="noreferrer" className="text-[#ffd426] underline">
                           Evidence link
                         </a>
                       )}
@@ -700,14 +700,14 @@ export function TradeRoomPage({ tradeId }: { tradeId: number }) {
                     value={evNote}
                     onChange={e => setEvNote(e.target.value)}
                     placeholder="Evidence note"
-                    className="rounded-xl border border-white/12 bg-[#07070b] px-3 py-2 text-xs text-white"
+                    className="rounded-xl border border-white/12 bg-[#0f0e0a] px-3 py-2 text-xs text-white"
                   />
                   <input
                     type="url"
                     value={evUrl}
                     onChange={e => setEvUrl(e.target.value)}
                     placeholder="Optional https:// link"
-                    className="rounded-xl border border-white/12 bg-[#07070b] px-3 py-2 text-xs text-white"
+                    className="rounded-xl border border-white/12 bg-[#0f0e0a] px-3 py-2 text-xs text-white"
                   />
                   <button type="submit" className="rounded-xl border border-white/15 bg-white/5 px-3 py-2 font-semibold text-white hover:bg-white/10">
                     Add evidence
@@ -722,12 +722,12 @@ export function TradeRoomPage({ tradeId }: { tradeId: number }) {
       {/* Proposal History & Activity Timeline */}
       <div className="grid gap-6 lg:grid-cols-2">
         <SpotlightCard className="p-5 space-y-3">
-          <h3 className="text-sm font-bold uppercase tracking-wider text-[#b5aec8]">Proposal revisions</h3>
+          <h3 className="text-sm font-bold uppercase tracking-wider text-[#d9d2ba]">Proposal revisions</h3>
           <div className="space-y-2 max-h-64 overflow-y-auto">
             {proposals.map(p => (
-              <div key={p.version} className="rounded-xl border border-white/10 bg-[#0b0a13] p-3 text-xs">
-                <div className="flex justify-between text-[#9b95ad]">
-                  <span className="font-bold text-[#c884ff]">v{p.version} · {p.author_ign}</span>
+              <div key={p.version} className="rounded-xl border border-white/10 bg-[#0f0e0a] p-3 text-xs">
+                <div className="flex justify-between text-[#a39c82]">
+                  <span className="font-bold text-[#ffd426]">v{p.version} · {p.author_ign}</span>
                   <span>{formatExactTime(p.created)}</span>
                 </div>
                 <p className="mt-1 text-white">{p.terms}</p>
@@ -737,12 +737,12 @@ export function TradeRoomPage({ tradeId }: { tradeId: number }) {
         </SpotlightCard>
 
         <SpotlightCard className="p-5 space-y-3">
-          <h3 className="text-sm font-bold uppercase tracking-wider text-[#b5aec8]">Activity timeline</h3>
+          <h3 className="text-sm font-bold uppercase tracking-wider text-[#d9d2ba]">Activity timeline</h3>
           <div className="space-y-2 max-h-64 overflow-y-auto">
             {events.map(ev => (
-              <div key={ev.id} className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#0b0a13] px-3 py-2 text-xs">
-                <span><strong className="text-white">{ev.ign}</strong> · <span className="text-[#c6bfd8]">{ev.label}</span></span>
-                <span className="text-[11px] text-[#8d86a3] shrink-0">{formatExactTime(ev.created)}</span>
+              <div key={ev.id} className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#0f0e0a] px-3 py-2 text-xs">
+                <span><strong className="text-white">{ev.ign}</strong> · <span className="text-[#d9d2ba]">{ev.label}</span></span>
+                <span className="text-[11px] text-[#a39c82] shrink-0">{formatExactTime(ev.created)}</span>
               </div>
             ))}
           </div>
@@ -758,7 +758,7 @@ export function TradeRoomPage({ tradeId }: { tradeId: number }) {
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
           onClick={e => { if (e.target === e.currentTarget) setAcceptModalOpen(false); }}
         >
-          <div className="w-full max-w-lg rounded-3xl border border-white/12 bg-[#11101b] p-6 shadow-2xl space-y-4">
+          <div className="w-full max-w-lg rounded-3xl border border-white/12 bg-[#17150f] p-6 shadow-2xl space-y-4">
             <h2 className="text-lg font-bold text-white">Review &amp; accept trade agreement (v{trade.version})</h2>
             {acceptStale && (
               <div role="alert" className="flex items-center gap-2 rounded-xl border border-amber-500/40 bg-amber-950/50 p-3 text-xs text-amber-200">
@@ -766,10 +766,10 @@ export function TradeRoomPage({ tradeId }: { tradeId: number }) {
                 <span>The proposal updated while this dialog was open. Review the new terms (v{trade.version}) before confirming.</span>
               </div>
             )}
-            <div className="rounded-2xl border border-white/10 bg-[#0a0912] p-4 text-xs space-y-2">
-              <div><strong className="text-[#c884ff]">Seller gives:</strong> {listing.quantity} × {listing.item}</div>
-              <div><strong className="text-[#ff70c0]">Buyer gives:</strong> {trade.current_offer}</div>
-              <p className="text-[#9b95ad] pt-1">
+            <div className="rounded-2xl border border-white/10 bg-[#0f0e0a] p-4 text-xs space-y-2">
+              <div><strong className="text-[#ffd426]">Seller gives:</strong> {listing.quantity} × {listing.item}</div>
+              <div><strong className="text-[#ffd426]">Buyer gives:</strong> {trade.current_offer}</div>
+              <p className="text-[#a39c82] pt-1">
                 Accepting reserves the listing, freezes both sides&apos; screenshots, and closes any competing offers.
               </p>
             </div>

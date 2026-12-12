@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 
-type RelicMode = 'crystal' | 'core' | 'vault';
+type RelicMode = 'crate' | 'relic' | 'dragon';
 
 function createPixelTexture(palette: string[], seedOffset = 0): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
@@ -27,10 +27,10 @@ function createPixelTexture(palette: string[], seedOffset = 0): THREE.CanvasText
 
 export function HeroVoxelScene() {
   const mountRef = useRef<HTMLDivElement>(null);
-  const [mode, setMode] = useState<RelicMode>('crystal');
+  const [mode, setMode] = useState<RelicMode>('crate');
   const [webglFailed, setWebglFailed] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
-  const modeRef = useRef<RelicMode>('crystal');
+  const modeRef = useRef<RelicMode>('crate');
   modeRef.current = mode;
 
   useEffect(() => {
@@ -63,91 +63,101 @@ export function HeroVoxelScene() {
     const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 50);
     camera.position.set(0, 0.35, 5.2);
 
-    const ambient = new THREE.AmbientLight(0xd9c2ff, 0.75);
+    const ambient = new THREE.AmbientLight(0xfff1c2, 0.8);
     scene.add(ambient);
 
-    const keyLight = new THREE.PointLight(0xb968ff, 22, 16);
+    const keyLight = new THREE.PointLight(0xffd426, 24, 16);
     keyLight.position.set(2.6, 2.4, 3.2);
     scene.add(keyLight);
 
-    const rimLight = new THREE.PointLight(0xff5db1, 18, 16);
+    const rimLight = new THREE.PointLight(0xff8c00, 18, 16);
     rimLight.position.set(-2.8, -1.6, 2.6);
     scene.add(rimLight);
 
-    const goldLight = new THREE.PointLight(0xffd166, 8, 12);
-    goldLight.position.set(0, 3.0, -2.0);
-    scene.add(goldLight);
+    const emeraldLight = new THREE.PointLight(0x5fd38a, 8, 12);
+    emeraldLight.position.set(0, 3.0, -2.0);
+    scene.add(emeraldLight);
 
-    // Pedestal obsidian slab
-    const obsidianTex = createPixelTexture(['#1e172c', '#120e1c', '#171225', '#271e3d'], 1);
-    const amethystTex = createPixelTexture(['#f4b8ff', '#8f3dff', '#b968ff', '#d68fff', '#ff5db1'], 7);
-    const goldTex = createPixelTexture(['#ffe89c', '#d49d2a', '#ffd166', '#b87d14'], 13);
+    const obsidianTex = createPixelTexture(['#2e2a1c', '#14120c', '#1d1a11', '#262216'], 1);
+    const goldTex = createPixelTexture(['#fff0a6', '#ffd426', '#ffae00', '#d49000'], 7);
+    const emeraldTex = createPixelTexture(['#a8ffcb', '#5fd38a', '#2ea860', '#80e5a8'], 13);
 
     const rootGroup = new THREE.Group();
     scene.add(rootGroup);
 
-    const pedestalGeo = new THREE.BoxGeometry(2.1, 0.28, 2.1);
-    const pedestalMat = new THREE.MeshStandardMaterial({ map: obsidianTex, roughness: 0.45, metalness: 0.35 });
-    const pedestal = new THREE.Mesh(pedestalGeo, pedestalMat);
+    // Obsidian & gold stepped pedestal
+    const pedestal = new THREE.Mesh(
+      new THREE.BoxGeometry(2.2, 0.28, 2.2),
+      new THREE.MeshStandardMaterial({ map: obsidianTex, roughness: 0.4, metalness: 0.45 }),
+    );
     pedestal.position.y = -1.25;
     rootGroup.add(pedestal);
 
-    // Group 1: End Crystal
-    const crystalGroup = new THREE.Group();
-    const innerCrystal = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.92, 0),
-      new THREE.MeshStandardMaterial({
-        map: amethystTex, emissive: new THREE.Color('#8e36ff'), emissiveIntensity: 0.55,
-        roughness: 0.18, metalness: 0.5, transparent: true, opacity: 0.92,
-      }),
+    // Mode 1: Golden Crate Key & Vault
+    const crateGroup = new THREE.Group();
+    const crateCube = new THREE.Mesh(
+      new THREE.BoxGeometry(1.36, 1.36, 1.36),
+      new THREE.MeshStandardMaterial({ map: obsidianTex, roughness: 0.35, metalness: 0.55 }),
     );
-    const frameRing1 = new THREE.Mesh(
-      new THREE.BoxGeometry(1.48, 1.48, 1.48),
-      new THREE.MeshStandardMaterial({ color: 0xff5db1, wireframe: true, transparent: true, opacity: 0.35 }),
+    const crateTrim = new THREE.Mesh(
+      new THREE.BoxGeometry(1.44, 1.44, 1.44),
+      new THREE.MeshStandardMaterial({ map: goldTex, wireframe: true, transparent: true, opacity: 0.85 }),
     );
-    const frameRing2 = new THREE.Mesh(
-      new THREE.TorusGeometry(1.42, 0.032, 8, 36),
-      new THREE.MeshStandardMaterial({ color: 0xffd166, emissive: new THREE.Color('#ffd166'), emissiveIntensity: 0.35, metalness: 0.8, roughness: 0.25 }),
+    const crateRing = new THREE.Mesh(
+      new THREE.TorusGeometry(1.45, 0.045, 8, 36),
+      new THREE.MeshStandardMaterial({ color: 0xffd426, emissive: new THREE.Color('#ffae00'), emissiveIntensity: 0.45, metalness: 0.85, roughness: 0.2 }),
     );
-    crystalGroup.add(innerCrystal, frameRing1, frameRing2);
-    rootGroup.add(crystalGroup);
+    const keyHead = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.28, 0),
+      new THREE.MeshStandardMaterial({ map: goldTex, emissive: new THREE.Color('#ffd426'), emissiveIntensity: 0.65, metalness: 0.7, roughness: 0.2 }),
+    );
+    keyHead.position.set(1.45, 0, 0);
+    crateGroup.add(crateCube, crateTrim, crateRing, keyHead);
+    rootGroup.add(crateGroup);
 
-    // Group 2: Enchanted Core
-    const coreGroup = new THREE.Group();
-    const coreCube = new THREE.Mesh(
-      new THREE.BoxGeometry(1.35, 1.35, 1.35),
-      new THREE.MeshStandardMaterial({ map: obsidianTex, emissive: new THREE.Color('#3b1566'), emissiveIntensity: 0.45, roughness: 0.3, metalness: 0.6 }),
-    );
-    const coreTrim = new THREE.Mesh(
-      new THREE.BoxGeometry(1.42, 1.42, 1.42),
-      new THREE.MeshStandardMaterial({ map: goldTex, wireframe: true, transparent: true, opacity: 0.65 }),
+    // Mode 2: Enchanted BoxPvP Relic
+    const relicGroup = new THREE.Group();
+    const relicCore = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.95, 0),
+      new THREE.MeshStandardMaterial({
+        map: goldTex, emissive: new THREE.Color('#ffb700'), emissiveIntensity: 0.5,
+        roughness: 0.18, metalness: 0.75,
+      }),
     );
     const shards: THREE.Mesh[] = [];
     for (let i = 0; i < 6; i++) {
       const shard = new THREE.Mesh(
         new THREE.BoxGeometry(0.26, 0.26, 0.26),
-        new THREE.MeshStandardMaterial({ map: amethystTex, emissive: new THREE.Color('#b968ff'), emissiveIntensity: 0.6 }),
+        new THREE.MeshStandardMaterial({
+          map: i % 2 === 0 ? emeraldTex : goldTex,
+          emissive: new THREE.Color(i % 2 === 0 ? '#5fd38a' : '#ffd426'),
+          emissiveIntensity: 0.55,
+        }),
       );
       shards.push(shard);
-      coreGroup.add(shard);
+      relicGroup.add(shard);
     }
-    coreGroup.add(coreCube, coreTrim);
-    rootGroup.add(coreGroup);
+    relicGroup.add(relicCore);
+    rootGroup.add(relicGroup);
 
-    // Group 3: Amethyst Vault
-    const vaultGroup = new THREE.Group();
-    const vaultMain = new THREE.Mesh(
-      new THREE.DodecahedronGeometry(1.02, 0),
-      new THREE.MeshStandardMaterial({ map: amethystTex, emissive: new THREE.Color('#9f4dff'), emissiveIntensity: 0.42, roughness: 0.2, metalness: 0.65 }),
+    // Mode 3: Dragon Trophy Egg
+    const dragonGroup = new THREE.Group();
+    const eggMain = new THREE.Mesh(
+      new THREE.DodecahedronGeometry(1.0, 0),
+      new THREE.MeshStandardMaterial({
+        map: obsidianTex, emissive: new THREE.Color('#473500'), emissiveIntensity: 0.55,
+        roughness: 0.25, metalness: 0.7,
+      }),
     );
-    const vaultHalo = new THREE.Mesh(
-      new THREE.TorusGeometry(1.55, 0.04, 6, 6),
-      new THREE.MeshStandardMaterial({ map: goldTex, emissive: new THREE.Color('#ff5db1'), emissiveIntensity: 0.35 }),
+    eggMain.scale.set(0.86, 1.18, 0.86);
+    const crownHalo = new THREE.Mesh(
+      new THREE.TorusGeometry(1.38, 0.05, 6, 8),
+      new THREE.MeshStandardMaterial({ map: goldTex, emissive: new THREE.Color('#ffd426'), emissiveIntensity: 0.5, metalness: 0.85, roughness: 0.2 }),
     );
-    vaultGroup.add(vaultMain, vaultHalo);
-    rootGroup.add(vaultGroup);
+    dragonGroup.add(eggMain, crownHalo);
+    rootGroup.add(dragonGroup);
 
-    // Ambient portal particles
+    // Golden ambient particles
     const particleCount = 65;
     const positions = new Float32Array(particleCount * 3);
     for (let i = 0; i < particleCount; i++) {
@@ -157,7 +167,7 @@ export function HeroVoxelScene() {
     }
     const particleGeo = new THREE.BufferGeometry();
     particleGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    const particleMat = new THREE.PointsMaterial({ color: 0xd99eff, size: 0.06, transparent: true, opacity: 0.75 });
+    const particleMat = new THREE.PointsMaterial({ color: 0xffd426, size: 0.06, transparent: true, opacity: 0.75 });
     const particles = new THREE.Points(particleGeo, particleMat);
     scene.add(particles);
 
@@ -206,37 +216,36 @@ export function HeroVoxelScene() {
       const t = clock.getElapsedTime();
       const activeMode = modeRef.current;
 
-      crystalGroup.visible = activeMode === 'crystal';
-      coreGroup.visible = activeMode === 'core';
-      vaultGroup.visible = activeMode === 'vault';
+      crateGroup.visible = activeMode === 'crate';
+      relicGroup.visible = activeMode === 'relic';
+      dragonGroup.visible = activeMode === 'dragon';
 
       rootGroup.rotation.y += ((pointerX * 0.35 + dragRotY) - rootGroup.rotation.y) * 0.06;
       rootGroup.rotation.x += ((pointerY * 0.18) - rootGroup.rotation.x) * 0.06;
 
-      if (crystalGroup.visible) {
-        crystalGroup.position.y = Math.sin(t * 1.8) * 0.14 + 0.15;
-        innerCrystal.rotation.y = t * 0.7;
-        frameRing1.rotation.x = t * 0.4;
-        frameRing1.rotation.y = -t * 0.5;
-        frameRing2.rotation.x = Math.PI / 2.4 + Math.sin(t * 0.8) * 0.25;
-        frameRing2.rotation.z = t * 0.6;
-      } else if (coreGroup.visible) {
-        coreGroup.position.y = Math.sin(t * 1.6) * 0.12 + 0.15;
-        coreCube.rotation.y = t * 0.5;
-        coreCube.rotation.x = Math.sin(t * 0.7) * 0.2;
-        coreTrim.rotation.copy(coreCube.rotation);
+      if (crateGroup.visible) {
+        crateGroup.position.y = Math.sin(t * 1.7) * 0.13 + 0.14;
+        crateCube.rotation.y = t * 0.45;
+        crateTrim.rotation.copy(crateCube.rotation);
+        crateRing.rotation.x = Math.PI / 2.3 + Math.sin(t * 0.8) * 0.22;
+        crateRing.rotation.z = t * 0.55;
+        keyHead.position.set(Math.cos(t * 1.3) * 1.45, Math.sin(t * 2) * 0.35, Math.sin(t * 1.3) * 1.45);
+        keyHead.rotation.y = t * 1.6;
+      } else if (relicGroup.visible) {
+        relicGroup.position.y = Math.sin(t * 1.6) * 0.12 + 0.15;
+        relicCore.rotation.y = t * 0.65;
         shards.forEach((shard, idx) => {
-          const angle = t * 1.1 + (idx / shards.length) * Math.PI * 2;
+          const angle = t * 1.15 + (idx / shards.length) * Math.PI * 2;
           shard.position.set(Math.cos(angle) * 1.45, Math.sin(t * 2 + idx) * 0.35, Math.sin(angle) * 1.45);
           shard.rotation.y = t * 1.5;
           shard.rotation.x = t * 0.9;
         });
       } else {
-        vaultGroup.position.y = Math.sin(t * 1.5) * 0.13 + 0.15;
-        vaultMain.rotation.y = t * 0.55;
-        vaultMain.rotation.z = Math.cos(t * 0.6) * 0.15;
-        vaultHalo.rotation.x = Math.PI / 3;
-        vaultHalo.rotation.z = -t * 0.45;
+        dragonGroup.position.y = Math.sin(t * 1.5) * 0.13 + 0.16;
+        eggMain.rotation.y = t * 0.5;
+        crownHalo.rotation.x = Math.PI / 2.6;
+        crownHalo.rotation.z = -t * 0.5;
+        crownHalo.position.y = 0.72 + Math.sin(t * 2.2) * 0.08;
       }
 
       particles.rotation.y = t * 0.08;
@@ -261,47 +270,47 @@ export function HeroVoxelScene() {
         else if (mat) mat.dispose();
       });
       obsidianTex.dispose();
-      amethystTex.dispose();
       goldTex.dispose();
+      emeraldTex.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === container) container.removeChild(renderer.domElement);
     };
   }, [reducedMotion]);
 
   const labels: Array<{ id: RelicMode; label: string }> = [
-    { id: 'crystal', label: 'End Crystal' },
-    { id: 'core', label: 'Enchanted Core' },
-    { id: 'vault', label: 'Amethyst Vault' },
+    { id: 'crate', label: 'Crate Vault' },
+    { id: 'relic', label: 'Golden Relic' },
+    { id: 'dragon', label: 'Dragon Trophy' },
   ];
 
   return (
-    <div className="relative flex flex-col items-center justify-center rounded-3xl border border-white/10 bg-[#0d0c16]/80 p-4 shadow-[0_25px_80px_-20px_rgba(185,104,255,0.28)] backdrop-blur-md">
-      <div className="pointer-events-none absolute inset-0 rounded-3xl bg-gradient-to-b from-[#b968ff]/10 via-transparent to-[#ff5db1]/10" />
+    <div className="relative flex flex-col items-center justify-center rounded-3xl border border-[#ffd426]/20 bg-[#17150f]/85 p-4 shadow-[0_25px_80px_-20px_rgba(255,212,38,0.22)] backdrop-blur-md">
+      <div className="pointer-events-none absolute inset-0 rounded-3xl bg-gradient-to-b from-[#ffd426]/10 via-transparent to-[#ffae00]/5" />
       {webglFailed || reducedMotion ? (
         <div className="flex h-[300px] w-full items-center justify-center sm:h-[340px]">
           <div className="flex flex-col items-center gap-3 text-center">
-            <img src="/logo.png" alt="BananaSMP Trading Hub" className="h-28 w-28 rounded-2xl object-contain shadow-[0_0_40px_rgba(185,104,255,0.4)]" />
-            <p className="text-xs text-[#9b95ad]">Interactive 3D showcase paused for reduced motion</p>
+            <img src="/logo.png" alt="BananaSMP Trading Hub" className="h-28 w-28 rounded-2xl object-contain shadow-[0_0_40px_rgba(255,212,38,0.35)]" />
+            <p className="text-xs text-[#a39c82]">Interactive 3D showcase paused for reduced motion</p>
           </div>
         </div>
       ) : (
         <div
           ref={mountRef}
-          aria-label="Interactive 3D Minecraft artifact showcase — drag to rotate"
+          aria-label="Interactive 3D BoxPvP relic showcase — drag to rotate"
           className="h-[300px] w-full cursor-grab active:cursor-grabbing sm:h-[340px]"
         />
       )}
 
-      <div className="relative z-10 mt-2 flex flex-wrap items-center justify-center gap-1.5 rounded-full border border-white/10 bg-[#07070b]/80 p-1">
+      <div className="relative z-10 mt-2 flex flex-wrap items-center justify-center gap-1.5 rounded-full border border-[#ffd426]/15 bg-[#0f0e0a]/90 p-1">
         {labels.map(item => (
           <button
             key={item.id}
             type="button"
             onClick={() => setMode(item.id)}
-            className={`rounded-full px-3 py-1 text-xs font-medium transition ${
+            className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
               mode === item.id
-                ? 'bg-gradient-to-r from-[#b968ff] to-[#ff5db1] text-[#07070b] shadow-sm'
-                : 'text-[#b5aec8] hover:text-white'
+                ? 'bg-gradient-to-r from-[#ffd426] to-[#ffae00] text-[#1a1400] shadow-sm'
+                : 'text-[#a39c82] hover:text-[#f4efdc]'
             }`}
           >
             {item.label}

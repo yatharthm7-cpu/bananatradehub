@@ -37,7 +37,7 @@ export function PostListingPage() {
     return (
       <SpotlightCard className="mx-auto max-w-xl p-8 text-center space-y-4">
         <h1 className="text-2xl font-bold text-white">Sign in to post a listing</h1>
-        <p className="text-sm text-[#9b95ad]">Only verified BananaSMP Discord members can submit Rare or P2W items for staff review.</p>
+        <p className="text-sm text-[#a39c82]">Only verified BananaSMP Discord members can submit Rare or P2W items for staff review.</p>
         <FlowButton text="Sign in with Discord" onClick={() => void signInWithDiscord()} />
       </SpotlightCard>
     );
@@ -47,7 +47,7 @@ export function PostListingPage() {
     return (
       <SpotlightCard className="mx-auto max-w-xl p-8 text-center space-y-4">
         <h1 className="text-2xl font-bold text-white">Set your Minecraft IGN first</h1>
-        <p className="text-sm text-[#9b95ad]">Your self-reported Java IGN is displayed on every listing you submit.</p>
+        <p className="text-sm text-[#a39c82]">Your self-reported Java IGN is displayed on every listing you submit.</p>
         <FlowButton text="Set Minecraft IGN" onClick={openIgnModal} />
       </SpotlightCard>
     );
@@ -115,18 +115,18 @@ export function PostListingPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <TextBlockAnimation blockColor="#b968ff" className="text-2xl font-bold text-white sm:text-3xl">
+          <TextBlockAnimation blockColor="#ffd426" className="text-2xl font-bold text-white sm:text-3xl">
             Submit a Rare or P2W listing
           </TextBlockAnimation>
-          <p className="mt-1 text-sm text-[#9b95ad]">
+          <p className="mt-1 text-sm text-[#a39c82]">
             Listings go to staff Item Review before appearing publicly.
           </p>
         </div>
 
         {slots && (
-          <div className="rounded-2xl border border-white/10 bg-[#11101b] px-4 py-2 text-xs">
-            <span className="text-[#9b95ad]">Listing slots used: </span>
-            <span className={`mono-num font-bold ${slots.used >= slots.limit ? 'text-rose-400' : 'text-[#c884ff]'}`}>
+          <div className="rounded-2xl border border-white/10 bg-[#17150f] px-4 py-2 text-xs">
+            <span className="text-[#a39c82]">Listing slots used: </span>
+            <span className={`mono-num font-bold ${slots.used >= slots.limit ? 'text-rose-400' : 'text-[#ffd426]'}`}>
               {slots.used} / {slots.limit}
             </span>
           </div>
@@ -137,7 +137,7 @@ export function PostListingPage() {
         <SpotlightCard className="lg:col-span-8 p-6">
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-3">
-              <label className="block text-xs font-medium text-[#b5aec8]">
+              <label className="block text-xs font-medium text-[#d9d2ba]">
                 Catalog item
                 <select
                   value={catalogId}
@@ -147,7 +147,7 @@ export function PostListingPage() {
                     setItem(entry?.name || '');
                     if (e.target.value !== 'server-item') setCategory('Rare');
                   }}
-                  className="mt-1 w-full rounded-xl border border-white/12 bg-[#07070b] px-3 py-2.5 text-sm text-white"
+                  className="mt-1 w-full rounded-xl border border-white/12 bg-[#0f0e0a] px-3 py-2.5 text-sm text-white"
                 >
                   {catalog.map(c => (
                     <option key={c.id} value={c.id}>{c.name}</option>
@@ -155,19 +155,19 @@ export function PostListingPage() {
                 </select>
               </label>
 
-              <label className="block text-xs font-medium text-[#b5aec8]">
+              <label className="block text-xs font-medium text-[#d9d2ba]">
                 Category
                 <select
                   value={category}
                   onChange={e => setCategory(e.target.value as 'Rare' | 'P2W')}
-                  className="mt-1 w-full rounded-xl border border-white/12 bg-[#07070b] px-3 py-2.5 text-sm text-white"
+                  className="mt-1 w-full rounded-xl border border-white/12 bg-[#0f0e0a] px-3 py-2.5 text-sm text-white"
                 >
                   <option value="Rare">Rare</option>
                   <option value="P2W" disabled={catalogId !== 'server-item'}>P2W (Other BananaSMP item)</option>
                 </select>
               </label>
 
-              <label className="block text-xs font-medium text-[#b5aec8]">
+              <label className="block text-xs font-medium text-[#d9d2ba]">
                 Quantity
                 <input
                   type="number"
@@ -176,13 +176,13 @@ export function PostListingPage() {
                   required
                   value={quantity}
                   onChange={e => setQuantity(Number(e.target.value))}
-                  className="mono-num mt-1 w-full rounded-xl border border-white/12 bg-[#07070b] px-3 py-2.5 text-sm text-white"
+                  className="mono-num mt-1 w-full rounded-xl border border-white/12 bg-[#0f0e0a] px-3 py-2.5 text-sm text-white"
                 />
               </label>
             </div>
 
             {catalogEntry?.custom && (
-              <label className="block text-xs font-medium text-[#b5aec8]">
+              <label className="block text-xs font-medium text-[#d9d2ba]">
                 Exact item name
                 <input
                   type="text"
@@ -191,24 +191,24 @@ export function PostListingPage() {
                   maxLength={64}
                   value={item}
                   onChange={e => setItem(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-white/12 bg-[#07070b] px-3 py-2.5 text-sm text-white"
+                  className="mt-1 w-full rounded-xl border border-white/12 bg-[#0f0e0a] px-3 py-2.5 text-sm text-white"
                 />
               </label>
             )}
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <label className="block text-xs font-medium text-[#b5aec8]">
+              <label className="block text-xs font-medium text-[#d9d2ba]">
                 Custom anvil name (optional)
                 <input
                   type="text"
                   maxLength={64}
                   value={customName}
                   onChange={e => setCustomName(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-white/12 bg-[#07070b] px-3 py-2.5 text-sm text-white"
+                  className="mt-1 w-full rounded-xl border border-white/12 bg-[#0f0e0a] px-3 py-2.5 text-sm text-white"
                 />
               </label>
 
-              <label className="block text-xs font-medium text-[#b5aec8]">
+              <label className="block text-xs font-medium text-[#d9d2ba]">
                 Durability % (optional)
                 <input
                   type="number"
@@ -217,12 +217,12 @@ export function PostListingPage() {
                   value={durability}
                   onChange={e => setDurability(e.target.value)}
                   placeholder="0–100"
-                  className="mono-num mt-1 w-full rounded-xl border border-white/12 bg-[#07070b] px-3 py-2.5 text-sm text-white"
+                  className="mono-num mt-1 w-full rounded-xl border border-white/12 bg-[#0f0e0a] px-3 py-2.5 text-sm text-white"
                 />
               </label>
             </div>
 
-            <label className="block text-xs font-medium text-[#b5aec8]">
+            <label className="block text-xs font-medium text-[#d9d2ba]">
               Looking for (2–100 chars)
               <input
                 type="text"
@@ -232,11 +232,11 @@ export function PostListingPage() {
                 value={wants}
                 onChange={e => setWants(e.target.value)}
                 placeholder="e.g. 2x Dragon Egg or Heavy Core"
-                className="mt-1 w-full rounded-xl border border-white/12 bg-[#07070b] px-3 py-2.5 text-sm text-white"
+                className="mt-1 w-full rounded-xl border border-white/12 bg-[#0f0e0a] px-3 py-2.5 text-sm text-white"
               />
             </label>
 
-            <label className="block text-xs font-medium text-[#b5aec8]">
+            <label className="block text-xs font-medium text-[#d9d2ba]">
               Rarity or shop origin (10–300 chars)
               <input
                 type="text"
@@ -246,23 +246,23 @@ export function PostListingPage() {
                 value={rarityReason}
                 onChange={e => setRarityReason(e.target.value)}
                 placeholder="Explain how this item was earned or purchased on BananaSMP"
-                className="mt-1 w-full rounded-xl border border-white/12 bg-[#07070b] px-3 py-2.5 text-sm text-white"
+                className="mt-1 w-full rounded-xl border border-white/12 bg-[#0f0e0a] px-3 py-2.5 text-sm text-white"
               />
             </label>
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <label className="block text-xs font-medium text-[#b5aec8]">
+              <label className="block text-xs font-medium text-[#d9d2ba]">
                 Enchantments (optional, one per line: Name:Level)
                 <textarea
                   rows={3}
                   value={enchantmentsText}
                   onChange={e => setEnchantmentsText(e.target.value)}
                   placeholder={'Mending:1\nUnbreaking:3'}
-                  className="mt-1 w-full rounded-xl border border-white/12 bg-[#07070b] px-3 py-2 text-xs text-white"
+                  className="mt-1 w-full rounded-xl border border-white/12 bg-[#0f0e0a] px-3 py-2 text-xs text-white"
                 />
               </label>
 
-              <label className="block text-xs font-medium text-[#b5aec8]">
+              <label className="block text-xs font-medium text-[#d9d2ba]">
                 Notes (optional)
                 <textarea
                   rows={3}
@@ -270,18 +270,18 @@ export function PostListingPage() {
                   value={notes}
                   onChange={e => setNotes(e.target.value)}
                   placeholder="Optional context for buyers"
-                  className="mt-1 w-full rounded-xl border border-white/12 bg-[#07070b] px-3 py-2 text-xs text-white"
+                  className="mt-1 w-full rounded-xl border border-white/12 bg-[#0f0e0a] px-3 py-2 text-xs text-white"
                 />
               </label>
             </div>
 
-            <div className="rounded-2xl border border-dashed border-[#b968ff]/45 bg-[#b968ff]/5 p-4">
+            <div className="rounded-2xl border border-dashed border-[#ffd426]/45 bg-[#ffd426]/5 p-4">
               <label className="flex cursor-pointer flex-col items-center gap-2 text-center">
-                <ImagePlus className="h-6 w-6 text-[#c884ff]" />
+                <ImagePlus className="h-6 w-6 text-[#ffd426]" />
                 <span className="text-sm font-semibold text-white">
                   {screenshot ? 'Replace in-game screenshot' : 'Upload in-game screenshot (PNG, JPEG, WebP · min 320×180 · max 2 MiB)'}
                 </span>
-                <span className="text-xs text-[#9b95ad]">Show the item, inventory quantity, and readable tooltip.</span>
+                <span className="text-xs text-[#a39c82]">Show the item, inventory quantity, and readable tooltip.</span>
                 {screenshotMeta && <span className="mono-num text-xs text-emerald-300">{screenshotMeta}</span>}
                 <input
                   type="file"
@@ -302,7 +302,7 @@ export function PostListingPage() {
 
         {/* Live 3D Card Preview */}
         <div className="lg:col-span-4 space-y-3">
-          <div className="text-xs font-semibold uppercase tracking-wider text-[#9b95ad]">Live 3D card preview</div>
+          <div className="text-xs font-semibold uppercase tracking-wider text-[#a39c82]">Live 3D card preview</div>
           <CardTilt3D className="p-4 space-y-3">
             <div className="relative aspect-[16/10] overflow-hidden rounded-xl border border-white/10 bg-[#090810] flex items-center justify-center">
               {screenshot ? (
@@ -310,7 +310,7 @@ export function PostListingPage() {
               ) : (
                 <span className="text-xs text-[#6e6883]">Screenshot preview</span>
               )}
-              <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-[#b968ff]/25 px-2.5 py-0.5 text-[11px] font-bold text-[#e6c9ff]">
+              <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-[#ffd426]/25 px-2.5 py-0.5 text-[11px] font-bold text-[#fff0a6]">
                 <Sparkles className="h-3 w-3" /> {category}
               </span>
               <span className="mono-num absolute bottom-2.5 right-2.5 rounded-full bg-black/75 px-2.5 py-0.5 text-xs font-bold text-white">
@@ -318,12 +318,12 @@ export function PostListingPage() {
               </span>
             </div>
             <div className="text-base font-bold text-white">{customName || item || 'Item name'}</div>
-            <p className="text-xs text-[#b5aec8]">
+            <p className="text-xs text-[#d9d2ba]">
               <span className="font-semibold text-[#ffd166]">Looking for:</span> {wants || 'Desired items'}
             </p>
             <div className="flex items-center gap-2 border-t border-white/10 pt-2.5">
               <PlayerSkin ign={session.user.ign} view="avatar" size={24} />
-              <span className="text-xs text-[#d4cde6]">{session.user.ign}</span>
+              <span className="text-xs text-[#f4efdc]">{session.user.ign}</span>
             </div>
           </CardTilt3D>
         </div>

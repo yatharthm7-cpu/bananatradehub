@@ -135,6 +135,47 @@ const schema = `
       resolved INTEGER
     );
     CREATE UNIQUE INDEX IF NOT EXISTS one_pending_cancellation ON trade_cancellations(trade_id) WHERE status='pending';
+    CREATE TABLE IF NOT EXISTS app_meta (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS value_items (
+      id INTEGER PRIMARY KEY,
+      name TEXT NOT NULL UNIQUE,
+      category TEXT NOT NULL DEFAULT 'Rare',
+      value INTEGER NOT NULL,
+      demand TEXT NOT NULL DEFAULT 'Mid',
+      trend TEXT NOT NULL DEFAULT 'stable',
+      updated INTEGER NOT NULL DEFAULT (unixepoch())
+    );
+    CREATE TABLE IF NOT EXISTS value_changes (
+      id INTEGER PRIMARY KEY,
+      item_id INTEGER REFERENCES value_items(id) ON DELETE SET NULL,
+      item_name TEXT NOT NULL,
+      old_value INTEGER NOT NULL,
+      new_value INTEGER NOT NULL,
+      note TEXT NOT NULL DEFAULT '',
+      actor INTEGER REFERENCES users(id),
+      created INTEGER NOT NULL DEFAULT (unixepoch())
+    );
+    CREATE INDEX IF NOT EXISTS value_changes_created ON value_changes(id DESC);
+    CREATE TABLE IF NOT EXISTS middleman_requests (
+      id INTEGER PRIMARY KEY,
+      requester_id INTEGER NOT NULL REFERENCES users(id),
+      requester_ign TEXT NOT NULL,
+      counterpart_ign TEXT NOT NULL,
+      trade_id INTEGER REFERENCES trades(id),
+      items_summary TEXT NOT NULL,
+      estimated_value INTEGER NOT NULL DEFAULT 0,
+      fee_payer TEXT NOT NULL DEFAULT 'split',
+      notes TEXT NOT NULL DEFAULT '',
+      status TEXT NOT NULL DEFAULT 'pending',
+      assigned_admin INTEGER REFERENCES users(id),
+      resolution_note TEXT,
+      created INTEGER NOT NULL DEFAULT (unixepoch()),
+      updated INTEGER NOT NULL DEFAULT (unixepoch())
+    );
+    CREATE INDEX IF NOT EXISTS middleman_requester ON middleman_requests(requester_id, id DESC);
   `;
 
 // Additive, repeat-safe column migrations: [table, column, definition].

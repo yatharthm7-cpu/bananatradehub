@@ -2,17 +2,19 @@
 
 @layer base {
   :root {
-    --bg: #07070b;
-    --surface: #0e0e16;
-    --surface-2: #151522;
-    --surface-3: #1c1b2c;
-    --border: rgba(255, 255, 255, 0.08);
-    --border-strong: rgba(185, 104, 255, 0.34);
-    --accent: #b968ff;
-    --accent-pink: #ff5db1;
-    --accent-gold: #ffd166;
-    --text: #f3f1f8;
-    --muted: #9b95ad;
+    --bg: #0f0e0a;
+    --surface: #17150f;
+    --surface-2: #201d14;
+    --surface-3: #2a2518;
+    --border: rgba(255, 212, 38, 0.14);
+    --border-strong: rgba(255, 212, 38, 0.42);
+    --accent: #ffd426;
+    --accent-amber: #ffae00;
+    --accent-ink: #1a1400;
+    --good: #5fd38a;
+    --bad: #ff6b5e;
+    --text: #f4efdc;
+    --muted: #a39c82;
   }
 
   html {
@@ -24,8 +26,8 @@
   body {
     font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     background:
-      radial-gradient(1200px 600px at 82% -10%, rgba(185, 104, 255, 0.14), transparent 60%),
-      radial-gradient(900px 500px at 10% 10%, rgba(255, 93, 177, 0.09), transparent 55%),
+      radial-gradient(1200px 620px at 80% -10%, rgba(255, 212, 38, 0.12), transparent 60%),
+      radial-gradient(900px 520px at 10% 10%, rgba(255, 174, 0, 0.08), transparent 55%),
       var(--bg);
     min-height: 100vh;
     overflow-x: hidden;
@@ -36,8 +38,8 @@
 .spotlight-card {
   position: relative;
   border-radius: 1.25rem;
-  background: linear-gradient(165deg, rgba(22, 21, 35, 0.88), rgba(11, 11, 18, 0.94));
-  border: 1px solid var(--border);
+  background: linear-gradient(165deg, rgba(26, 24, 18, 0.92), rgba(15, 14, 10, 0.96));
+  border: 1px solid rgba(255, 212, 38, 0.13);
   overflow: hidden;
   transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
 }
@@ -51,8 +53,8 @@
   transition: opacity 0.25s ease;
   background: radial-gradient(
     420px circle at var(--spot-x, 50%) var(--spot-y, 50%),
-    rgba(185, 104, 255, 0.17),
-    rgba(255, 93, 177, 0.07) 45%,
+    rgba(255, 212, 38, 0.16),
+    rgba(255, 174, 0, 0.06) 45%,
     transparent 70%
   );
 }
@@ -62,7 +64,7 @@
 }
 
 .spotlight-card:hover {
-  border-color: rgba(185, 104, 255, 0.32);
+  border-color: rgba(255, 212, 38, 0.35);
 }
 
 /* 3D Perspective Tilt Card */
@@ -84,7 +86,7 @@
   transition: opacity 0.25s ease;
   background: radial-gradient(
     320px circle at var(--spot-x, 50%) var(--spot-y, 50%),
-    rgba(255, 255, 255, 0.08),
+    rgba(255, 240, 175, 0.1),
     transparent 65%
   );
 }
@@ -93,7 +95,7 @@
   opacity: 1;
 }
 
-/* Signature Flow Button */
+/* Signature Flow Button (Banana-Gold) */
 .flow-btn {
   position: relative;
   display: inline-flex;
@@ -103,20 +105,21 @@
   overflow: hidden;
   border-radius: 9999px;
   padding: 0.68rem 1.35rem;
-  font-weight: 600;
+  font-weight: 700;
   font-size: 0.875rem;
   line-height: 1.2;
   cursor: pointer;
-  border: 1px solid rgba(185, 104, 255, 0.45);
-  background: rgba(21, 20, 34, 0.85);
-  color: #f7f4ff;
+  border: 1px solid rgba(255, 212, 38, 0.42);
+  background: rgba(26, 24, 18, 0.9);
+  color: #f4efdc;
   transition: color 0.28s ease, border-color 0.28s ease, transform 0.2s ease, box-shadow 0.28s ease;
 }
 
 .flow-btn-primary {
-  background: linear-gradient(135deg, rgba(185, 104, 255, 0.22), rgba(255, 93, 177, 0.18));
-  border-color: rgba(185, 104, 255, 0.6);
-  box-shadow: 0 8px 28px -10px rgba(185, 104, 255, 0.55);
+  background: linear-gradient(135deg, rgba(255, 212, 38, 0.22), rgba(255, 174, 0, 0.18));
+  border-color: rgba(255, 212, 38, 0.65);
+  color: #fff6cf;
+  box-shadow: 0 8px 28px -10px rgba(255, 212, 38, 0.48);
 }
 
 .flow-btn .flow-bg {
@@ -124,7 +127,7 @@
   inset: 0;
   transform: scaleX(0);
   transform-origin: left center;
-  background: linear-gradient(135deg, #b968ff, #ff5db1);
+  background: linear-gradient(135deg, #ffd426, #ffae00);
   transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
   z-index: 0;
 }
@@ -136,9 +139,9 @@
 
 .flow-btn:hover:not(:disabled),
 .flow-btn:focus-visible {
-  color: #07070b;
+  color: #1a1400;
   border-color: transparent;
-  box-shadow: 0 12px 32px -8px rgba(185, 104, 255, 0.65);
+  box-shadow: 0 12px 32px -8px rgba(255, 212, 38, 0.65);
 }
 
 .flow-btn:active:not(:disabled) {
@@ -185,8 +188,8 @@
 /* Glass & Grid textures */
 .obsidian-grid {
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+    linear-gradient(rgba(255, 212, 38, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 212, 38, 0.03) 1px, transparent 1px);
   background-size: 40px 40px;
 }
 

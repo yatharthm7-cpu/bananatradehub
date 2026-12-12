@@ -4,6 +4,13 @@
   { "id": "nether-star", "name": "Nether star", "icon": "star" },
   { "id": "dragon-egg", "name": "Dragon egg", "icon": "egg" },
   { "id": "heavy-core", "name": "Heavy core", "icon": "core" },
+  { "id": "beacon", "name": "Beacon", "icon": "star" },
+  { "id": "netherite-sword-sharp5", "name": "Netherite Sword (Sharp V)", "icon": "sword" },
+  { "id": "legendary-crate-key", "name": "Legendary Crate Key", "icon": "key" },
+  { "id": "mending-book", "name": "Mending Book", "icon": "book" },
+  { "id": "totem-of-undying", "name": "Totem of Undying", "icon": "shield" },
+  { "id": "shulker-box", "name": "Shulker Box", "icon": "box" },
+  { "id": "spawner-zombie", "name": "Spawner (Zombie)", "icon": "spawner" },
   { "id": "rare-enchanted-gear", "name": "Rare enchanted gear", "icon": "sword", "custom": true },
   { "id": "server-item", "name": "Other BananaSMP item", "icon": "book", "custom": true }
 ]
