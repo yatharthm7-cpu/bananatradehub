@@ -9,7 +9,10 @@
     "web:build": "tsc --noEmit && esbuild web/main.tsx --bundle --minify --sourcemap --target=es2022 --outfile=dist/app.js && tailwindcss -i web/styles.css -o dist/styles.css --minify && node server/copy-assets.js",
     "web:build:vercel": "npm run web:build",
     "web": "npm run web:build && node server/app.js",
-    "start": "node server/app.js"
+    "start": "node server/app.js",
+    "bot": "node bot/index.js",
+    "bot:deploy": "node bot/deploy-commands.js",
+    "bot:deploy:global": "node bot/deploy-commands.js --global"
   },
   "keywords": [],
   "author": "",
@@ -21,6 +24,7 @@
   "dependencies": {
     "@libsql/client": "^0.18.0",
     "@vercel/functions": "^3.10.6",
+    "discord.js": "^14.28.1",
     "dotenv": "^18.0.9",
     "lucide-react": "^1.69.0",
     "sharp": "^0.35.5",

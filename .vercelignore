@@ -8,5 +8,6 @@ website/dist/
 .backup/
 test/
 docs/
+bot/
 .test-setup-*/
 *.log
