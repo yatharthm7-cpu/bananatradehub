@@ -91,7 +91,7 @@ for (const driver of ['SQLite', 'Turso']) {
 
     const stats = await h.request('/hub-stats');
     assert.equal(stats.itemsValued, 11);
-    assert.equal(stats.middlemanFeePercent, 5);
+    assert.equal(stats.middlemanFeePercent, 15);
 
     // Currencies & global fee setting
     const curRes = await h.request('/currencies');

@@ -14,7 +14,7 @@ export function AdminPage() {
   const [data, setData] = useState<AdminDashboardPayload | null>(null);
   const [valueItems, setValueItems] = useState<ValueItem[]>([]);
   const [currencies, setCurrencies] = useState<CurrencyItem[]>([]);
-  const [feeSetting, setFeeSetting] = useState('5');
+  const [feeSetting, setFeeSetting] = useState('15');
   const [curEdits, setCurEdits] = useState<Record<number, { name: string; rate: string }>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -47,7 +47,7 @@ export function AdminPage() {
       setData(res);
       setValueItems(valRes.items);
       setCurrencies(curRes.currencies);
-      setFeeSetting(String(curRes.middlemanFeePercent ?? 5));
+      setFeeSetting(String(curRes.middlemanFeePercent ?? 15));
       const cEdits: Record<number, { name: string; rate: string }> = {};
       for (const c of curRes.currencies) cEdits[c.id] = { name: c.name, rate: String(c.rate) };
       setCurEdits(cEdits);
@@ -341,7 +341,7 @@ export function AdminPage() {
             <h2 className="text-sm font-bold uppercase tracking-wider text-[#F4D9A0]">Middleman Fee Setting</h2>
             <div className="flex flex-wrap items-center gap-3 text-xs">
               <label className="inline-flex items-center gap-2 text-[#E6D5BC]">
-                <span>Standard Middleman Fee (%):</span>
+                <span>Standard Middleman Fee % (10–20% policy):</span>
                 <input
                   type="number"
                   min={0}

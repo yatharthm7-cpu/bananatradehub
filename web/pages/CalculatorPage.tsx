@@ -1,20 +1,19 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowLeftRight, Download, Plus, RotateCcw, Scale, Share2, Trash2, Vote } from 'lucide-react';
+import { ArrowLeftRight, Download, Lock, Plus, RotateCcw, Scale, Share2, Vote, X } from 'lucide-react';
 import { apiGet, peekCache } from '../api';
 import { useSession } from '../context/SessionContext';
 import { navigate } from '../router';
 import { downloadTradeSummaryPng } from '../trade-card-export';
 import type { CurrencyItem, ValueItem } from '../types';
-import { CurrencyConverter } from '../components/CurrencyConverter';
+import { ItemPickerModal, type PickerEntry } from '../components/ItemPickerModal';
 import { TradeScale3D } from '../components/three/TradeScale3D';
 import { FlowButton } from '../components/ui/FlowButton';
 import { ItemPixelIcon } from '../components/ui/ItemPixelIcon';
 import { SpotlightCard } from '../components/ui/SpotlightCard';
-import { TextBlockAnimation } from '../components/ui/TextBlockAnimation';
 
-interface CalcRow {
+interface SlotEntry {
   key: string;
-  ref: string; // 'c:<id>' for currency or 'i:<id>' for item
+  ref: string; // 'c:<id>' or 'i:<id>'
   quantity: number;
 }
 
@@ -24,21 +23,22 @@ const DEFAULT_CURRENCIES: CurrencyItem[] = [
   { id: 3, name: 'Compressed End Coin', rate: 4, icon_kind: 'purple', sort_order: 2 },
 ];
 
+const MAX_SLOTS = 9;
 const fmt = (n: number) => (Math.round(n * 100) / 100).toLocaleString();
 
 export function CalculatorPage() {
-  const { notify } = useSession();
+  const { session, notify } = useSession();
   const cachedValues = peekCache<{ items: ValueItem[] }>('/values');
   const cachedCur = peekCache<{ currencies: CurrencyItem[]; middlemanFeePercent: number }>('/currencies');
 
   const [items, setItems] = useState<ValueItem[]>(cachedValues?.items || []);
   const [currencies, setCurrencies] = useState<CurrencyItem[]>(cachedCur?.currencies || DEFAULT_CURRENCIES);
-  const [feePercent, setFeePercent] = useState<number>(cachedCur?.middlemanFeePercent ?? 5);
+  const [feePercent, setFeePercent] = useState<number>(cachedCur?.middlemanFeePercent ?? 15);
   const [feePayer, setFeePayer] = useState<'split' | 'requester' | 'counterpart'>('split');
-  const [giveRows, setGiveRows] = useState<CalcRow[]>([{ key: 'g1', ref: 'c:1', quantity: 4 }]);
-  const [getRows, setGetRows] = useState<CalcRow[]>(() =>
-    cachedValues?.items?.[1] ? [{ key: 'r1', ref: `i:${cachedValues.items[1].id}`, quantity: 1 }] : [{ key: 'r1', ref: 'c:2', quantity: 1 }],
-  );
+  const [showAsIdx, setShowAsIdx] = useState(0);
+  const [giveSlots, setGiveSlots] = useState<SlotEntry[]>([]);
+  const [getSlots, setGetSlots] = useState<SlotEntry[]>([]);
+  const [pickerSide, setPickerSide] = useState<'give' | 'get' | null>(null);
 
   useEffect(() => {
     Promise.all([
@@ -48,12 +48,13 @@ export function CalculatorPage() {
       .then(([vRes, cRes]) => {
         setItems(vRes.items);
         if (cRes.currencies.length) setCurrencies(cRes.currencies);
-        setFeePercent(cRes.middlemanFeePercent ?? 5);
+        setFeePercent(cRes.middlemanFeePercent ?? 15);
 
         const params = new URLSearchParams(window.location.search);
         const parseSide = (raw: string | null) =>
           (raw || '')
             .split(',')
+            .slice(0, MAX_SLOTS)
             .map(part => {
               const segs = part.split(':');
               if (segs.length === 3 && (segs[0] === 'c' || segs[0] === 'i')) {
@@ -67,18 +68,16 @@ export function CalculatorPage() {
               }
               return null;
             })
-            .filter((r): r is CalcRow => Boolean(r));
+            .filter((r): r is SlotEntry => Boolean(r));
 
         const parsedG = parseSide(params.get('g'));
         const parsedR = parseSide(params.get('r'));
         const addParam = Number(params.get('add'));
         if (parsedG.length || parsedR.length) {
-          if (parsedG.length) setGiveRows(parsedG);
-          if (parsedR.length) setGetRows(parsedR);
+          setGiveSlots(parsedG);
+          setGetSlots(parsedR);
         } else if (addParam && vRes.items.some(i => i.id === addParam)) {
-          setGiveRows([{ key: 'g-add', ref: `i:${addParam}`, quantity: 1 }]);
-        } else if (vRes.items.length > 1 && getRows[0]?.ref === 'c:2') {
-          setGetRows([{ key: 'r-init', ref: `i:${vRes.items[1].id}`, quantity: 1 }]);
+          setGiveSlots([{ key: 'g-add', ref: `i:${addParam}`, quantity: 1 }]);
         }
       })
       .catch(() => {});
@@ -87,46 +86,54 @@ export function CalculatorPage() {
   const itemById = useMemo(() => new Map(items.map(i => [i.id, i])), [items]);
   const curById = useMemo(() => new Map(currencies.map(c => [c.id, c])), [currencies]);
 
-  const refValue = (ref: string): number => {
-    const [kind, idStr] = ref.split(':');
-    const id = Number(idStr);
-    if (kind === 'c') return curById.get(id)?.rate ?? 1;
-    return itemById.get(id)?.value ?? 0;
-  };
-
-  const refIcon = (ref: string): string => {
-    const [kind, idStr] = ref.split(':');
-    if (kind === 'c') return curById.get(Number(idStr))?.icon_kind || 'gold';
-    return 'item';
-  };
-
-  const refName = (ref: string): string => {
-    const [kind, idStr] = ref.split(':');
-    const id = Number(idStr);
-    if (kind === 'c') return curById.get(id)?.name || 'Currency';
-    return itemById.get(id)?.name || 'Item';
-  };
-
-  const sumRows = (rows: CalcRow[]) =>
-    rows.reduce((sum, r) => sum + refValue(r.ref) * (Number(r.quantity) > 0 ? Number(r.quantity) : 0), 0);
-
-  const giveTotal = sumRows(giveRows);
-  const getTotal = sumRows(getRows);
-  const diff = getTotal - giveTotal;
-  const maxSide = Math.max(giveTotal, getTotal);
-  const fairness = maxSide > 0 ? (Math.min(giveTotal, getTotal) / maxSide) * 100 : 100;
-  const feeTotal = ((giveTotal + getTotal) / 2) * (Math.max(0, feePercent) / 100);
-  const myFee = feePayer === 'split' ? feeTotal / 2 : feePayer === 'requester' ? feeTotal : 0;
-
   const baseCur = currencies[0] || DEFAULT_CURRENCIES[0];
   const compactCur = currencies[1] || DEFAULT_CURRENCIES[1];
   const endCur = currencies[2] || DEFAULT_CURRENCIES[2];
+  const displayCur = currencies[showAsIdx] || baseCur;
 
-  const addRow = (side: 'give' | 'get', ref?: string, quantity = 1) => {
-    const fallbackRef = ref || (currencies[0] ? `c:${currencies[0].id}` : items[0] ? `i:${items[0].id}` : 'c:1');
-    const row: CalcRow = { key: Math.random().toString(36).slice(2), ref: fallbackRef, quantity };
-    if (side === 'give') setGiveRows(prev => [...prev, row]);
-    else setGetRows(prev => [...prev, row]);
+  const refValueCC = (ref: string): number => {
+    const [kind, idStr] = ref.split(':');
+    const id = Number(idStr);
+    return kind === 'c' ? (curById.get(id)?.rate ?? 1) : (itemById.get(id)?.value ?? 0);
+  };
+
+  const refMeta = (ref: string) => {
+    const [kind, idStr] = ref.split(':');
+    const id = Number(idStr);
+    if (kind === 'c') {
+      const c = curById.get(id);
+      return { name: c?.name || 'Currency', category: 'Currency', iconKind: c?.icon_kind || ('gold' as const), isCurrency: true };
+    }
+    const it = itemById.get(id);
+    return { name: it?.name || 'Item', category: it?.category || 'Rare', iconKind: null, isCurrency: false };
+  };
+
+  const sumCC = (slots: SlotEntry[]) =>
+    slots.reduce((sum, s) => sum + refValueCC(s.ref) * (s.quantity > 0 ? s.quantity : 0), 0);
+
+  const giveTotal = sumCC(giveSlots);
+  const getTotal = sumCC(getSlots);
+  const diff = getTotal - giveTotal;
+  const maxSide = Math.max(giveTotal, getTotal);
+  const fairness = maxSide > 0 ? (Math.min(giveTotal, getTotal) / maxSide) * 100 : 100;
+  const feeTotal = ((giveTotal + getTotal) / 2) * (feePercent / 100);
+  const myFee = feePayer === 'split' ? feeTotal / 2 : feePayer === 'requester' ? feeTotal : 0;
+
+  const toDisplay = (cc: number) => fmt(cc / Math.max(0.01, displayCur.rate));
+
+  const addEntryToSide = (side: 'give' | 'get', entry: PickerEntry) => {
+    const setter = side === 'give' ? setGiveSlots : setGetSlots;
+    setter(prev => {
+      const existing = prev.find(s => s.ref === entry.ref);
+      if (existing) {
+        return prev.map(s => (s.ref === entry.ref ? { ...s, quantity: Math.round((s.quantity + 1) * 100) / 100 } : s));
+      }
+      if (prev.length >= MAX_SLOTS) {
+        notify('All 9 slots on this side are full.', 'info');
+        return prev;
+      }
+      return [...prev, { key: Math.random().toString(36).slice(2), ref: entry.ref, quantity: 1 }];
+    });
   };
 
   const balanceTrade = () => {
@@ -134,112 +141,141 @@ export function CalculatorPage() {
     if (Math.abs(gap) < 0.01) return;
     const targetSide: 'give' | 'get' = gap > 0 ? 'get' : 'give';
     let rem = Math.abs(gap);
-    const additions: CalcRow[] = [];
+    const additions: SlotEntry[] = [];
 
-    if (compactCur && compactCur.rate > 0) {
+    if (compactCur.rate > 0) {
       const n = Math.floor(rem / compactCur.rate + 1e-9);
       if (n > 0) {
         additions.push({ key: Math.random().toString(36).slice(2), ref: `c:${compactCur.id}`, quantity: n });
         rem = Math.round((rem - n * compactCur.rate) * 100) / 100;
       }
     }
-    if (endCur && endCur.rate > 0) {
+    if (endCur.rate > 0) {
       const n = Math.floor(rem / endCur.rate + 1e-9);
       if (n > 0) {
         additions.push({ key: Math.random().toString(36).slice(2), ref: `c:${endCur.id}`, quantity: n });
         rem = Math.round((rem - n * endCur.rate) * 100) / 100;
       }
     }
-    if (rem > 0 && baseCur) {
+    if (rem > 0) {
       additions.push({ key: Math.random().toString(36).slice(2), ref: `c:${baseCur.id}`, quantity: rem });
     }
-    if (targetSide === 'give') setGiveRows(prev => [...prev, ...additions]);
-    else setGetRows(prev => [...prev, ...additions]);
+    const setter = targetSide === 'give' ? setGiveSlots : setGetSlots;
+    setter(prev => [...prev, ...additions].slice(0, MAX_SLOTS));
   };
 
-  const formatSideSummary = (rows: CalcRow[]) =>
-    rows.map(r => `${r.quantity}x ${refName(r.ref)}`).join(', ');
+  const formatSideSummary = (slots: SlotEntry[]) =>
+    slots.map(s => `${s.quantity}x ${refMeta(s.ref).name}`).join(', ');
 
-  const renderSide = (title: string, accentClass: string, rows: CalcRow[], setRows: React.Dispatch<React.SetStateAction<CalcRow[]>>, side: 'give' | 'get') => (
-    <SpotlightCard className="p-5 space-y-4">
-      <div className="flex items-center justify-between">
-        <h2 className={`text-base font-extrabold ${accentClass}`}>{title}</h2>
-        <span className="mono-num text-sm font-bold text-[#F4D9A0]">{fmt(sumRows(rows))} {baseCur.name}s</span>
+  const hasBoth = giveSlots.length > 0 && getSlots.length > 0;
+  const fairnessColor = !hasBoth ? '#BCA88E' : fairness >= 95 ? '#5fd38a' : fairness >= 80 ? '#F4D9A0' : '#ff6b5e';
+  const verdictShort = !hasBoth ? '—' : fairness >= 95 ? 'FAIR' : diff > 0 ? 'WIN' : 'LOSS';
+  const verdictLabel = !hasBoth
+    ? 'Add items to both sides'
+    : fairness >= 95
+      ? 'Fair Trade'
+      : diff > 0
+        ? `Win (+${toDisplay(diff)} ${displayCur.name})`
+        : `Loss (-${toDisplay(-diff)} ${displayCur.name})`;
+
+  const renderSlotGrid = (side: 'give' | 'get', title: string, slots: SlotEntry[], setSlots: React.Dispatch<React.SetStateAction<SlotEntry[]>>, totalCC: number) => (
+    <div className="rounded-2xl border border-[#F4D9A0]/15 bg-[#120d09]/95 p-4 space-y-3">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-xs font-black uppercase tracking-widest text-[#BCA88E]">{title}</span>
+        <div className="mono-num flex items-center gap-1.5 text-sm font-black text-[#F4D9A0]">
+          <span className={`mc-ico !w-4 !h-4 ${displayCur.icon_kind}`} />
+          <span>{toDisplay(totalCC)}</span>
+        </div>
       </div>
 
-      <div className="space-y-2.5">
-        {rows.map(row => (
-          <div key={row.key} className="flex items-center gap-2">
-            {row.ref.startsWith('c:') ? (
-              <span className={`mc-ico ${refIcon(row.ref)}`} />
-            ) : (
-              <ItemPixelIcon name={refName(row.ref)} category={itemById.get(Number(row.ref.split(':')[1]))?.category} size={20} />
-            )}
-            <select
-              value={row.ref}
-              onChange={e => {
-                const nextRef = e.target.value;
-                setRows(prev => prev.map(r => (r.key === row.key ? { ...r, ref: nextRef } : r)));
-              }}
-              className="flex-1 min-w-0 rounded-xl border border-[#F4D9A0]/20 bg-[#16110c] px-3 py-2 text-xs text-[#FAF3E6]"
-            >
-              <optgroup label="Currencies">
-                {currencies.map(c => (
-                  <option key={`c:${c.id}`} value={`c:${c.id}`}>
-                    {c.name} ({c.rate}×)
-                  </option>
-                ))}
-              </optgroup>
-              <optgroup label="Items">
-                {items.map(it => (
-                  <option key={`i:${it.id}`} value={`i:${it.id}`}>
-                    {it.name} ({it.value.toLocaleString()})
-                  </option>
-                ))}
-              </optgroup>
-            </select>
-            <input
-              type="number"
-              min={0.01}
-              step="any"
-              value={row.quantity}
-              onChange={e => {
-                const qty = Math.max(0.01, Number(e.target.value) || 0.01);
-                setRows(prev => prev.map(r => (r.key === row.key ? { ...r, quantity: qty } : r)));
-              }}
-              className="mono-num w-20 rounded-xl border border-[#F4D9A0]/20 bg-[#16110c] px-2.5 py-2 text-xs text-[#FAF3E6]"
-            />
+      {/* 3x3 Visual Slot Grid (9 slots) */}
+      <div className="grid grid-cols-3 gap-2.5">
+        {Array.from({ length: MAX_SLOTS }).map((_, idx) => {
+          const slot = slots[idx];
+          if (slot) {
+            const meta = refMeta(slot.ref);
+            const slotTotalCC = refValueCC(slot.ref) * slot.quantity;
+            return (
+              <div
+                key={slot.key}
+                className="relative flex flex-col items-center justify-between rounded-xl border border-[#F4D9A0]/30 bg-[#1c150f] p-2.5 text-center min-h-[116px]"
+              >
+                <button
+                  type="button"
+                  aria-label={`Remove ${meta.name}`}
+                  onClick={() => setSlots(prev => prev.filter(s => s.key !== slot.key))}
+                  className="absolute right-1.5 top-1.5 rounded-md p-0.5 text-[#BCA88E] hover:bg-white/10 hover:text-[#ff6b5e]"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+
+                <div className="mt-1">
+                  {meta.isCurrency ? (
+                    <span className={`mc-ico lg ${meta.iconKind}`} />
+                  ) : (
+                    <ItemPixelIcon name={meta.name} category={meta.category} size={30} />
+                  )}
+                </div>
+
+                <div className="mt-1.5 w-full truncate text-[11px] font-bold text-[#FAF3E6]" title={meta.name}>
+                  {meta.name}
+                </div>
+
+                <div className="mt-1 flex items-center justify-center gap-1">
+                  <button
+                    type="button"
+                    aria-label="Decrease quantity"
+                    onClick={() =>
+                      setSlots(prev =>
+                        prev
+                          .map(s => (s.key === slot.key ? { ...s, quantity: Math.round((s.quantity - 1) * 100) / 100 } : s))
+                          .filter(s => s.quantity > 0),
+                      )
+                    }
+                    className="h-5 w-5 rounded bg-[#120d09] text-xs font-bold text-[#BCA88E] hover:text-[#F4D9A0]"
+                  >
+                    −
+                  </button>
+                  <span className="mono-num min-w-[24px] text-[11px] font-bold text-[#F4D9A0]">×{slot.quantity}</span>
+                  <button
+                    type="button"
+                    aria-label="Increase quantity"
+                    onClick={() =>
+                      setSlots(prev =>
+                        prev.map(s => (s.key === slot.key ? { ...s, quantity: Math.round((s.quantity + 1) * 100) / 100 } : s)),
+                      )
+                    }
+                    className="h-5 w-5 rounded bg-[#120d09] text-xs font-bold text-[#BCA88E] hover:text-[#F4D9A0]"
+                  >
+                    +
+                  </button>
+                </div>
+
+                <div className="mono-num mt-0.5 text-[10px] text-[#BCA88E]">{toDisplay(slotTotalCC)}</div>
+              </div>
+            );
+          }
+
+          const isNextAdd = idx === slots.length;
+          return (
             <button
+              key={`empty-${idx}`}
               type="button"
-              aria-label="Remove row"
-              onClick={() => setRows(prev => prev.filter(r => r.key !== row.key))}
-              className="rounded-lg p-1.5 text-[#ff6b5e] hover:bg-white/5"
+              onClick={() => setPickerSide(side)}
+              aria-label={`Add item to ${title}`}
+              className={`flex min-h-[116px] flex-col items-center justify-center rounded-xl border transition ${
+                isNextAdd
+                  ? 'border-[#F4D9A0]/35 bg-[#1a130d] text-[#F4D9A0] hover:border-[#F4D9A0] hover:bg-[#2a2017]'
+                  : 'border-[#F4D9A0]/10 bg-[#16110c]/70 text-[#5B4632] hover:border-[#F4D9A0]/25 hover:text-[#BCA88E]'
+              }`}
             >
-              <Trash2 className="h-3.5 w-3.5" />
+              {isNextAdd && <Plus className="h-5 w-5" />}
             </button>
-          </div>
-        ))}
+          );
+        })}
       </div>
-
-      <button
-        type="button"
-        onClick={() => addRow(side)}
-        className="inline-flex items-center gap-1.5 rounded-full border border-[#F4D9A0]/25 px-3.5 py-1.5 text-xs font-bold text-[#FAF3E6] hover:border-[#F4D9A0]"
-      >
-        <Plus className="h-3.5 w-3.5 text-[#F4D9A0]" /> Add item or currency
-      </button>
-    </SpotlightCard>
+    </div>
   );
-
-  const fairnessColor = fairness >= 95 ? '#5fd38a' : fairness >= 80 ? '#F4D9A0' : '#ff6b5e';
-  const verdictLabel =
-    !giveTotal && !getTotal
-      ? 'Add items or currencies to compare'
-      : fairness >= 95
-        ? 'Fair Trade'
-        : diff > 0
-          ? `You win by ${fmt(diff)} ${baseCur.name}s`
-          : `You lose ${fmt(-diff)} ${baseCur.name}s`;
 
   const breakdownLine = (label: string, amount: number) => (
     <tr key={label} className="border-t border-[#F4D9A0]/10">
@@ -252,202 +288,222 @@ export function CalculatorPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <TextBlockAnimation blockColor="#C8792C" className="text-3xl font-black text-[#FAF3E6]">
-            3D Trade Calculator
-          </TextBlockAnimation>
-          <p className="mt-1 text-sm text-[#BCA88E]">Compare BoxPvP items &amp; currencies, auto-balance offers, and preview middleman fees.</p>
-        </div>
-      </div>
-
-      {/* Live BoxPvP Currency Rates */}
-      <SpotlightCard className="p-5 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-extrabold uppercase tracking-wider text-[#F4D9A0]">BoxPvP Currency Rates</h2>
-          <span className="text-xs text-[#BCA88E]">Adjust locally to test custom rates</span>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-3">
-          {currencies.map((c, idx) => (
-            <div key={c.id} className="flex items-center gap-3 rounded-2xl border border-[#F4D9A0]/15 bg-[#16110c] p-3">
-              <span className={`mc-ico lg ${c.icon_kind}`} />
-              <div className="min-w-0 flex-1 text-xs">
-                <div className="font-bold text-[#FAF3E6] truncate">{c.name}</div>
-                {idx === 0 ? (
-                  <div className="text-[#BCA88E] mt-0.5">Base currency (1×)</div>
-                ) : (
-                  <div className="mt-1 flex items-center gap-1.5 text-[#BCA88E]">
-                    <span>=</span>
-                    <input
-                      type="number"
-                      min={0.01}
-                      step="any"
-                      value={c.rate}
-                      onChange={e => {
-                        const r = Math.max(0.01, Number(e.target.value) || 1);
-                        setCurrencies(prev => prev.map(entry => (entry.id === c.id ? { ...entry, rate: r } : entry)));
-                      }}
-                      className="mono-num w-16 rounded-lg border border-[#F4D9A0]/20 bg-[#211912] px-2 py-0.5 text-xs text-[#F4D9A0]"
-                    />
-                    <span className="truncate">{baseCur.name}s</span>
-                  </div>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-      </SpotlightCard>
-
-      {/* Quick 3-Currency Converter */}
-      <CurrencyConverter currencies={currencies} />
-
-      <div className="grid gap-6 lg:grid-cols-2">
-        {renderSide('You give', 'text-[#ff6b5e]', giveRows, setGiveRows, 'give')}
-        {renderSide('You get', 'text-[#5fd38a]', getRows, setGetRows, 'get')}
-      </div>
-
-      {/* Tools Bar */}
-      <div className="flex flex-wrap items-center gap-2.5 text-xs">
-        <button
-          type="button"
-          onClick={() => { setGiveRows(getRows); setGetRows(giveRows); }}
-          className="inline-flex items-center gap-1.5 rounded-full border border-[#F4D9A0]/25 bg-[#211912] px-3.5 py-2 font-bold text-[#FAF3E6] hover:border-[#F4D9A0]"
-        >
-          <ArrowLeftRight className="h-3.5 w-3.5 text-[#F4D9A0]" /> Swap sides
-        </button>
-        <button
-          type="button"
-          onClick={balanceTrade}
-          className="inline-flex items-center gap-1.5 rounded-full border border-[#C8792C]/50 bg-[#C8792C]/20 px-3.5 py-2 font-bold text-[#F4D9A0] hover:border-[#F4D9A0]"
-        >
-          <Scale className="h-3.5 w-3.5" /> Balance it
-        </button>
-        <button
-          type="button"
-          onClick={() => { setGiveRows([]); setGetRows([]); }}
-          className="inline-flex items-center gap-1.5 rounded-full border border-[#F4D9A0]/20 px-3.5 py-2 font-bold text-[#BCA88E] hover:text-[#FAF3E6]"
-        >
-          <RotateCcw className="h-3.5 w-3.5" /> Clear
-        </button>
-
-        <label className="ml-auto inline-flex items-center gap-2 rounded-full border border-[#F4D9A0]/20 bg-[#211912] px-3 py-1.5 text-[#BCA88E]">
-          <span>Fee %</span>
-          <input
-            type="number"
-            min={0}
-            max={50}
-            step="any"
-            value={feePercent}
-            onChange={e => setFeePercent(Math.max(0, Math.min(50, Number(e.target.value) || 0)))}
-            className="mono-num w-14 rounded-lg border border-[#F4D9A0]/20 bg-[#16110c] px-2 py-0.5 text-xs text-[#F4D9A0]"
-          />
-        </label>
-
-        <select
-          value={feePayer}
-          onChange={e => setFeePayer(e.target.value as 'split' | 'requester' | 'counterpart')}
-          aria-label="Fee payer"
-          className="rounded-full border border-[#F4D9A0]/20 bg-[#211912] px-3.5 py-2 text-xs font-semibold text-[#FAF3E6]"
-        >
-          <option value="split">Fee split (50/50)</option>
-          <option value="requester">I pay fee</option>
-          <option value="counterpart">They pay fee</option>
-        </select>
-      </div>
-
-      {/* 3D Scale, Fairness Bar & 3-Currency Breakdown */}
-      <SpotlightCard className="p-6 grid items-center gap-6 lg:grid-cols-12">
-        <div className="lg:col-span-4 flex justify-center">
-          <TradeScale3D giveTotal={giveTotal} getTotal={getTotal} />
-        </div>
-
-        <div className="lg:col-span-8 space-y-4">
-          <div className="space-y-2">
-            <div className="text-xl font-black" style={{ color: fairnessColor }}>{verdictLabel}</div>
-            <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#16110c] ring-1 ring-[#F4D9A0]/15">
-              <div className="h-full transition-all duration-300" style={{ width: `${Math.round(fairness)}%`, backgroundColor: fairnessColor }} />
-            </div>
-            <div className="text-xs text-[#BCA88E]">Fairness: <strong className="mono-num text-[#FAF3E6]">{Math.round(fairness)}%</strong></div>
+      {/* Main 9-Slot Trade Calculator Box (matching reference design) */}
+      <SpotlightCard className="p-5 sm:p-6 space-y-5">
+        {/* Top Control Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F4D9A0]/15 pb-4">
+          <div className="flex flex-wrap items-baseline gap-2.5">
+            <h1 className="text-base font-black uppercase tracking-wider text-[#F4D9A0]">Trade Calculator</h1>
+            <span className="text-xs text-[#BCA88E]">Stack both sides (up to 9 slots) and we&apos;ll call the winner</span>
           </div>
 
-          <div className="overflow-x-auto rounded-2xl border border-[#F4D9A0]/15 bg-[#16110c] p-3">
-            <table className="w-full min-w-[460px] text-left text-xs">
-              <thead>
-                <tr className="text-[#BCA88E]">
-                  <th className="pb-2 pr-3">Metric</th>
-                  <th className="pb-2 px-3"><span className="inline-flex items-center gap-1.5"><span className={`mc-ico !w-4 !h-4 ${baseCur.icon_kind}`} /> {baseCur.name}</span></th>
-                  <th className="pb-2 px-3"><span className="inline-flex items-center gap-1.5"><span className={`mc-ico !w-4 !h-4 ${compactCur.icon_kind}`} /> {compactCur.name}</span></th>
-                  <th className="pb-2 px-3"><span className="inline-flex items-center gap-1.5"><span className={`mc-ico !w-4 !h-4 ${endCur.icon_kind}`} /> {endCur.name}</span></th>
-                </tr>
-              </thead>
-              <tbody>
-                {breakdownLine('You give', giveTotal)}
-                {breakdownLine('You get', getTotal)}
-                {breakdownLine(`Middleman fee (${feePercent}%)`, feeTotal)}
-                {breakdownLine('Your share of fee', myFee)}
-              </tbody>
-            </table>
-          </div>
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <div className="inline-flex items-center gap-1 rounded-xl border border-[#F4D9A0]/20 bg-[#120d09] p-1">
+              <span className="px-2 text-[10px] font-bold uppercase tracking-wider text-[#BCA88E]">Show as</span>
+              {currencies.map((c, idx) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => setShowAsIdx(idx)}
+                  className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
+                    showAsIdx === idx ? 'bg-gradient-to-r from-[#F4D9A0] to-[#C8792C] text-[#1a120b]' : 'text-[#BCA88E] hover:text-[#FAF3E6]'
+                  }`}
+                >
+                  <span className={`mc-ico !w-3 !h-3 ${c.icon_kind}`} />
+                  <span>{idx === 0 ? 'CC' : idx === 1 ? 'Compact' : 'End'}</span>
+                </button>
+              ))}
+            </div>
 
-          <div className="flex flex-wrap gap-2.5">
-            <FlowButton
-              text="Request Middleman with this trade"
-              icon={<Scale className="h-4 w-4" />}
-              onClick={() => {
-                const summary = `Giving (${formatSideSummary(giveRows)}) for (${formatSideSummary(getRows)})`;
-                const est = Math.round((giveTotal + getTotal) / 2);
-                navigate(`/middleman?items=${encodeURIComponent(summary)}&est=${est}`);
-              }}
-            />
             <button
               type="button"
-              onClick={() => {
-                downloadTradeSummaryPng({
-                  giveSummary: formatSideSummary(giveRows),
-                  getSummary: formatSideSummary(getRows),
-                  giveTotal,
-                  getTotal,
-                  fairness,
-                  verdict: verdictLabel,
-                  feePercent,
-                  feeTotal,
-                  compactRate: compactCur.rate,
-                  endRate: endCur.rate,
-                  baseName: baseCur.name,
-                  compactName: compactCur.name,
-                  endName: endCur.name,
-                });
-                notify('Downloaded Trade Summary PNG card!', 'success');
-              }}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#F4D9A0]/30 px-4 py-2 text-xs font-bold text-[#FAF3E6] hover:bg-[#5B4632]/40"
+              onClick={() => { setGiveSlots(getSlots); setGetSlots(giveSlots); }}
+              className="inline-flex items-center gap-1 rounded-xl border border-[#F4D9A0]/20 bg-[#120d09] px-3 py-1.5 font-bold text-[#FAF3E6] hover:border-[#F4D9A0]"
             >
-              <Download className="h-3.5 w-3.5 text-[#F4D9A0]" /> Save PNG
+              <ArrowLeftRight className="h-3.5 w-3.5 text-[#F4D9A0]" /> SWAP
+            </button>
+            <button
+              type="button"
+              onClick={balanceTrade}
+              className="inline-flex items-center gap-1 rounded-xl border border-[#C8792C]/45 bg-[#C8792C]/20 px-3 py-1.5 font-bold text-[#F4D9A0] hover:border-[#F4D9A0]"
+            >
+              <Scale className="h-3.5 w-3.5" /> BALANCE
             </button>
             <button
               type="button"
               onClick={() => {
-                const give = formatSideSummary(giveRows);
-                const get = formatSideSummary(getRows);
-                navigate(`/wfl?give=${encodeURIComponent(give)}&get=${encodeURIComponent(get)}&gt=${Math.round(giveTotal * 100) / 100}&rt=${Math.round(getTotal * 100) / 100}`);
-              }}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#C8792C]/50 bg-[#C8792C]/15 px-4 py-2 text-xs font-bold text-[#F4D9A0] hover:border-[#F4D9A0]"
-            >
-              <Vote className="h-3.5 w-3.5" /> Post to W/F/L
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                const encode = (rows: CalcRow[]) => rows.map(r => `${r.ref}:${r.quantity}`).join(',');
-                const url = `${window.location.origin}/calculator?g=${encode(giveRows)}&r=${encode(getRows)}`;
+                const encode = (slots: SlotEntry[]) => slots.map(s => `${s.ref}:${s.quantity}`).join(',');
+                const url = `${window.location.origin}/calculator?g=${encode(giveSlots)}&r=${encode(getSlots)}`;
                 navigator.clipboard?.writeText(url).then(() => notify('Shareable trade link copied!', 'success')).catch(() => {});
               }}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#F4D9A0]/30 px-4 py-2 text-xs font-bold text-[#F4D9A0] hover:bg-[#5B4632]/40"
+              className="inline-flex items-center gap-1 rounded-xl border border-[#F4D9A0]/20 bg-[#120d09] px-3 py-1.5 font-bold text-[#F4D9A0] hover:border-[#F4D9A0]"
             >
-              <Share2 className="h-3.5 w-3.5" /> Share link
+              <Share2 className="h-3.5 w-3.5" /> COPY LINK
+            </button>
+            <button
+              type="button"
+              onClick={() => { setGiveSlots([]); setGetSlots([]); }}
+              className="inline-flex items-center gap-1 rounded-xl border border-[#ff6b5e]/35 bg-[#ff6b5e]/10 px-3 py-1.5 font-bold text-[#ff6b5e] hover:bg-[#ff6b5e]/20"
+            >
+              <RotateCcw className="h-3.5 w-3.5" /> CLEAR
             </button>
           </div>
         </div>
+
+        {/* 3-Column Stage: YOU GIVE (3x3) | Center Verdict Circle + 3D Scale | YOU GET (3x3) */}
+        <div className="grid items-center gap-5 lg:grid-cols-11">
+          <div className="lg:col-span-4">
+            {renderSlotGrid('give', 'YOU GIVE', giveSlots, setGiveSlots, giveTotal)}
+          </div>
+
+          <div className="lg:col-span-3 flex flex-col items-center justify-center gap-4">
+            <div className="flex w-full max-w-[220px] flex-col items-center rounded-2xl border border-[#F4D9A0]/20 bg-[#120d09]/95 p-5 text-center shadow-inner">
+              <div
+                className="flex h-20 w-20 items-center justify-center rounded-full border-2 text-base font-black tracking-wider transition-colors"
+                style={{ borderColor: fairnessColor, color: fairnessColor, boxShadow: `0 0 28px ${fairnessColor}26` }}
+              >
+                {verdictShort}
+              </div>
+              <div className="mt-3 text-xs font-bold" style={{ color: fairnessColor }}>
+                {verdictLabel}
+              </div>
+              {hasBoth && (
+                <div className="mt-1 text-[11px] text-[#BCA88E]">
+                  Fairness <strong className="mono-num text-[#FAF3E6]">{Math.round(fairness)}%</strong>
+                </div>
+              )}
+            </div>
+
+            <TradeScale3D giveTotal={giveTotal} getTotal={getTotal} />
+          </div>
+
+          <div className="lg:col-span-4">
+            {renderSlotGrid('get', 'YOU GET', getSlots, setGetSlots, getTotal)}
+          </div>
+        </div>
+
+        {/* Read-Only Official Rates & Middleman Fee Breakdown */}
+        <div className="grid gap-5 border-t border-[#F4D9A0]/15 pt-5 lg:grid-cols-12">
+          <div className="lg:col-span-5 space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#F4D9A0]">
+                <Lock className="h-3.5 w-3.5 text-[#C8792C]" /> Official Currency Rates (Admin-locked)
+              </span>
+              {session?.user?.role === 'admin' && (
+                <button type="button" onClick={() => navigate('/admin')} className="text-[11px] font-bold text-[#F4D9A0] underline">
+                  Edit in Admin
+                </button>
+              )}
+            </div>
+            <div className="space-y-2">
+              {currencies.map((c, idx) => (
+                <div key={c.id} className="flex items-center justify-between rounded-xl border border-[#F4D9A0]/15 bg-[#120d09] px-3 py-2 text-xs">
+                  <span className="inline-flex items-center gap-2 font-bold text-[#FAF3E6]">
+                    <span className={`mc-ico !w-5 !h-5 ${c.icon_kind}`} />
+                    <span>{c.name}</span>
+                  </span>
+                  <span className="mono-num font-bold text-[#F4D9A0]">
+                    {idx === 0 ? 'Base (1×)' : `${c.rate} ${baseCur.name}s`}
+                  </span>
+                </div>
+              ))}
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#C8792C]/35 bg-[#C8792C]/10 px-3 py-2 text-xs">
+              <span className="text-[#E6D5BC]">
+                Middleman Fee: <strong className="text-[#F4D9A0]">{feePercent}%</strong> <span className="text-[#BCA88E]">(10–20% policy)</span>
+              </span>
+              <select
+                value={feePayer}
+                onChange={e => setFeePayer(e.target.value as 'split' | 'requester' | 'counterpart')}
+                aria-label="Fee payer"
+                className="rounded-lg border border-[#F4D9A0]/25 bg-[#16110c] px-2.5 py-1 text-xs font-semibold text-[#FAF3E6]"
+              >
+                <option value="split">Fee split (50/50)</option>
+                <option value="requester">I pay fee</option>
+                <option value="counterpart">They pay fee</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="lg:col-span-7 space-y-4">
+            <div className="overflow-x-auto rounded-2xl border border-[#F4D9A0]/15 bg-[#120d09] p-3">
+              <table className="w-full min-w-[440px] text-left text-xs">
+                <thead>
+                  <tr className="text-[#BCA88E]">
+                    <th className="pb-2 pr-3">Metric</th>
+                    <th className="pb-2 px-3"><span className="inline-flex items-center gap-1.5"><span className={`mc-ico !w-4 !h-4 ${baseCur.icon_kind}`} /> {baseCur.name}</span></th>
+                    <th className="pb-2 px-3"><span className="inline-flex items-center gap-1.5"><span className={`mc-ico !w-4 !h-4 ${compactCur.icon_kind}`} /> {compactCur.name}</span></th>
+                    <th className="pb-2 px-3"><span className="inline-flex items-center gap-1.5"><span className={`mc-ico !w-4 !h-4 ${endCur.icon_kind}`} /> {endCur.name}</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {breakdownLine('You give', giveTotal)}
+                  {breakdownLine('You get', getTotal)}
+                  {breakdownLine(`Middleman fee (${feePercent}%)`, feeTotal)}
+                  {breakdownLine('Your share of fee', myFee)}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="flex flex-wrap gap-2.5">
+              <FlowButton
+                text="Request Middleman"
+                icon={<Scale className="h-4 w-4" />}
+                onClick={() => {
+                  const summary = `Giving (${formatSideSummary(giveSlots)}) for (${formatSideSummary(getSlots)})`;
+                  const est = Math.round(((giveTotal + getTotal) / 2) * 100) / 100;
+                  navigate(`/middleman?items=${encodeURIComponent(summary)}&est=${est}`);
+                }}
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  downloadTradeSummaryPng({
+                    giveSummary: formatSideSummary(giveSlots),
+                    getSummary: formatSideSummary(getSlots),
+                    giveTotal,
+                    getTotal,
+                    fairness,
+                    verdict: verdictLabel,
+                    feePercent,
+                    feeTotal,
+                    compactRate: compactCur.rate,
+                    endRate: endCur.rate,
+                    baseName: baseCur.name,
+                    compactName: compactCur.name,
+                    endName: endCur.name,
+                  });
+                  notify('Downloaded Trade Summary PNG card!', 'success');
+                }}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#F4D9A0]/30 px-4 py-2 text-xs font-bold text-[#FAF3E6] hover:bg-[#5B4632]/40"
+              >
+                <Download className="h-3.5 w-3.5 text-[#F4D9A0]" /> Save PNG
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const give = formatSideSummary(giveSlots);
+                  const get = formatSideSummary(getSlots);
+                  navigate(`/wfl?give=${encodeURIComponent(give)}&get=${encodeURIComponent(get)}&gt=${Math.round(giveTotal * 100) / 100}&rt=${Math.round(getTotal * 100) / 100}`);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#C8792C]/50 bg-[#C8792C]/15 px-4 py-2 text-xs font-bold text-[#F4D9A0] hover:border-[#F4D9A0]"
+              >
+                <Vote className="h-3.5 w-3.5" /> Post to W/F/L
+              </button>
+            </div>
+          </div>
+        </div>
       </SpotlightCard>
+
+      <ItemPickerModal
+        open={pickerSide !== null}
+        targetLabel={pickerSide === 'get' ? 'YOU GET' : 'YOU GIVE'}
+        items={items}
+        currencies={currencies}
+        displayCurrency={displayCur}
+        onSelect={entry => pickerSide && addEntryToSide(pickerSide, entry)}
+        onClose={() => setPickerSide(null)}
+      />
     </div>
   );
 }

@@ -22,7 +22,7 @@ module.exports = [
       ).get()).total;
       const completedMiddleman = (await db.prepare("SELECT count(*) AS total FROM middleman_requests WHERE status='completed'").get()).total;
       const feeRow = await db.prepare("SELECT value FROM app_meta WHERE key='middleman_fee_percent'").get();
-      const middlemanFeePercent = feeRow ? Number(feeRow.value) : 5;
+      const middlemanFeePercent = feeRow ? Number(feeRow.value) : 15;
       ctx.json({
         itemsValued,
         completedTrades,
@@ -39,7 +39,7 @@ module.exports = [
       await ensureDefaultCurrencies(db);
       const currencies = await db.prepare('SELECT * FROM currencies ORDER BY sort_order ASC, id ASC').all();
       const feeRow = await db.prepare("SELECT value FROM app_meta WHERE key='middleman_fee_percent'").get();
-      ctx.json({ currencies, middlemanFeePercent: feeRow ? Number(feeRow.value) : 5 });
+      ctx.json({ currencies, middlemanFeePercent: feeRow ? Number(feeRow.value) : 15 });
     },
   },
   {

@@ -82,9 +82,15 @@ async function ensureDefaultCurrencies(db) {
           .run(c.name, c.rate, c.icon_kind, c.sort_order);
       }
     }
-    await db.prepare("INSERT OR IGNORE INTO app_meta(key,value) VALUES('middleman_fee_percent','5')").run();
+    await db.prepare("INSERT OR IGNORE INTO app_meta(key,value) VALUES('middleman_fee_percent','15')").run();
     await db.prepare("INSERT OR IGNORE INTO app_meta(key,value) VALUES('currencies_seeded','1')").run();
   });
+  // Migrate legacy default 5% fee to 15% (10-20% policy) once.
+  const feeMigrated = await db.prepare("SELECT value FROM app_meta WHERE key='fee_10_20_v1'").get();
+  if (!feeMigrated) {
+    await db.prepare("UPDATE app_meta SET value='15' WHERE key='middleman_fee_percent' AND value='5'").run();
+    await db.prepare("INSERT OR IGNORE INTO app_meta(key,value) VALUES('fee_10_20_v1','1')").run();
+  }
 }
 
 module.exports = { ensureDefaultValues, ensureDefaultCurrencies };

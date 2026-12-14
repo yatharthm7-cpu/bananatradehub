@@ -21,6 +21,7 @@ export function MiddlemanPage() {
   const { session, signInWithDiscord, openIgnModal, notify } = useSession();
   const [requests, setRequests] = useState<MiddlemanRequest[]>([]);
   const [roster, setRoster] = useState<StaffRosterEntry[]>([]);
+  const [feePercent, setFeePercent] = useState<number>(15);
   const [loading, setLoading] = useState(false);
 
   const params = new URLSearchParams(window.location.search);
@@ -46,6 +47,11 @@ export function MiddlemanPage() {
 
   useEffect(() => {
     apiGet<StaffRosterEntry[]>('/middleman/roster').then(setRoster).catch(() => {});
+    apiGet<{ middlemanFeePercent?: number }>('/currencies')
+      .then(d => {
+        if (typeof d.middlemanFeePercent === 'number') setFeePercent(d.middlemanFeePercent);
+      })
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -53,7 +59,8 @@ export function MiddlemanPage() {
   }, [loadRequests]);
 
   const estNum = Number(estimatedValue) || 0;
-  const estFee = Math.round(estNum * 0.05 * 100) / 100;
+  const estFee = Math.round(estNum * (feePercent / 100) * 100) / 100;
+  const halfFeePct = Math.round((feePercent / 2) * 100) / 100;
 
   const submitRequest = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -97,7 +104,7 @@ export function MiddlemanPage() {
           Request a Middleman
         </TextBlockAnimation>
         <p className="mt-1 text-sm text-[#BCA88E]">
-          Both players hand items to a verified BananaSMP staff middleman in-game. Once both sides confirm, items are released. Standard fee: <strong className="text-[#F4D9A0]">5%</strong>.
+          Both players hand items to a verified BananaSMP staff middleman in-game. Once both sides confirm, items are released. Standard fee: <strong className="text-[#F4D9A0]">10–20%</strong> (currently <strong className="text-[#F4D9A0]">{feePercent}%</strong>, admin-configured).
         </p>
       </div>
 
@@ -133,7 +140,7 @@ export function MiddlemanPage() {
       {/* 3-Step Visual Guide */}
       <div className="grid gap-4 sm:grid-cols-3">
         {[
-          { step: '1', title: 'Open a request', body: 'Submit both IGNs, the items being traded, and who covers the 5% fee.' },
+          { step: '1', title: 'Open a request', body: `Submit both IGNs, the items being traded, and who covers the ${feePercent}% fee (10–20% policy).` },
           { step: '2', title: 'Meet staff in-game', body: 'An authorized BananaSMP staff member claims the request and holds both sides.' },
           { step: '3', title: 'Confirm & release', body: 'Once both players verify the items, the middleman releases everything.' },
         ].map(c => (
@@ -215,22 +222,22 @@ export function MiddlemanPage() {
                 </label>
 
                 <label className="block text-xs font-medium text-[#E6D5BC]">
-                  5% Middleman fee payer
+                  {feePercent}% Middleman fee payer (10–20% policy)
                   <select
                     value={feePayer}
                     onChange={e => setFeePayer(e.target.value as 'split' | 'requester' | 'counterpart')}
                     className="mt-1 w-full rounded-xl border border-[#F4D9A0]/20 bg-[#16110c] px-3 py-2 text-sm text-[#FAF3E6]"
                   >
-                    <option value="split">Pay fee: both split (2.5% each)</option>
-                    <option value="requester">Pay fee: I pay (5%)</option>
-                    <option value="counterpart">Pay fee: they pay (5%)</option>
+                    <option value="split">Pay fee: both split ({halfFeePct}% each)</option>
+                    <option value="requester">Pay fee: I pay ({feePercent}%)</option>
+                    <option value="counterpart">Pay fee: they pay ({feePercent}%)</option>
                   </select>
                 </label>
               </div>
 
               {estNum > 0 && (
                 <div className="rounded-xl border border-[#F4D9A0]/20 bg-[#F4D9A0]/10 px-3.5 py-2 text-xs text-[#F4D9A0]">
-                  Estimated 5% fee: <strong className="mono-num">{estFee.toLocaleString()} Compressed Coins</strong>
+                  Estimated {feePercent}% fee: <strong className="mono-num">{estFee.toLocaleString()} Compressed Coins</strong>
                   {feePayer === 'split' ? ` (~${(Math.round((estFee / 2) * 100) / 100).toLocaleString()} each)` : ''}
                 </div>
               )}

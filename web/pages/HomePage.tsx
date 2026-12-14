@@ -97,7 +97,7 @@ export function HomePage() {
           { num: stats ? stats.itemsValued : null, suffix: '', label: 'Items valued', sub: 'Live BoxPvP list' },
           { num: stats ? stats.openListings : null, suffix: '', label: 'Open verified trades', sub: `${stats?.completedTrades ?? 0} completed` },
           { num: stats ? stats.completedMiddleman : null, suffix: '', label: 'Middleman deals', sub: 'Staff-coordinated' },
-          { num: stats ? stats.middlemanFeePercent : 5, suffix: '%', label: 'Middleman fee', sub: 'Split or single payer' },
+          { num: stats ? stats.middlemanFeePercent : 15, suffix: '%', label: 'Middleman fee', sub: '10–20% policy · split or single' },
         ].map(card => (
           <CardTilt3D key={card.label} className="p-5">
             <div className="tilt-elevate">
